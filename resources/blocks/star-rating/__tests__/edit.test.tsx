@@ -48,7 +48,9 @@ jest.mock('@wordpress/i18n', () => ({
     __: (text: string) => text,
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ title, children }: any) => <div><h2>{title}</h2>{children}</div>,
     SelectControl: ({ label, value, options, onChange }: any) => (
         <label>
@@ -114,6 +116,7 @@ jest.mock('@wordpress/components', () => ({
     ),
     Spinner: () => <div data-testid="spinner">Loading...</div>,
 }));
+});
 
 describe('StarRating Edit', () => {
     const defaultAttributes = {
@@ -154,7 +157,7 @@ describe('StarRating Edit', () => {
     it('should change rating source', async () => {
         render(<Edit {...defaultProps} />);
 
-        const select = await screen.findByTestId('select-Rating Source');
+        const select = await screen.findByTestId('select-Rating source');
         fireEvent.change(select, { target: { value: 'woocommerce' } });
         
         expect(defaultProps.setAttributes).toHaveBeenCalledWith({ ratingSource: 'woocommerce' });
@@ -188,7 +191,7 @@ describe('StarRating Edit', () => {
         render(<Edit {...defaultProps} />);
         await waitFor(() => expect(screen.queryByTestId('spinner')).not.toBeInTheDocument());
 
-        const select = screen.getByTestId('select-Icon Type');
+        const select = screen.getByTestId('select-Icon type');
         fireEvent.change(select, { target: { value: 'svg' } });
         
         expect(defaultProps.setAttributes).toHaveBeenCalledWith({ iconType: 'svg' });

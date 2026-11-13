@@ -1,22 +1,15 @@
 import { __ } from '@wordpress/i18n';
 import {
-    PanelBody,
-    TextControl,
-    SelectControl,
-    ColorPicker,
-    RangeControl,
-    ToggleControl,
-    Button,
-    Flex,
-    FlexItem
-} from '@wordpress/components';
-import {
     color,
     typography,
     alignLeft,
     alignCenter,
     alignRight
 } from '@wordpress/icons';
+import Panel from '../../../shared/ui/Panel';
+import ColorField from '../../../shared/ui/ColorField';
+import { Select, Text, Unit, Toggle } from '../../../shared/ui/controls';
+import { Hint } from '../../../shared/ui/Typography';
 
 interface IconSettingsProps {
     iconSize: string;
@@ -89,76 +82,17 @@ const IconSettings = ({
         { label: '%', value: '%' }
     ];
 
-    // Parse size and unit
+    // Parse "16px" style sizes into value + unit.
     const parseSize = (size: string): { value: number; unit: SizeUnit } => {
         const match = size.match(/^([\d.]+)(px|em|rem|%)?$/);
         if (match) {
-            return {
-                value: parseFloat(match[1]),
-                unit: (match[2] as SizeUnit) || 'px'
-            };
+            return { value: parseFloat(match[1]), unit: (match[2] as SizeUnit) || 'px' };
         }
         return { value: 24, unit: 'px' };
     };
 
-    const getIconSizeData = () => parseSize((iconSize ?? '24px') as string);
-    const getLabelSizeData = () => parseSize((labelSize ?? '14px') as string);
-
-    const iconSizeData = getIconSizeData();
-    const labelSizeData = getLabelSizeData();
-
-    // Get max values based on unit
-    const getMaxValue = (unit: SizeUnit): number => {
-        switch (unit) {
-            case 'px': return 100;
-            case 'em': return 10;
-            case 'rem': return 10;
-            case '%': return 200;
-            default: return 100;
-        }
-    };
-
-    const getMinValue = (unit: SizeUnit): number => {
-        switch (unit) {
-            case 'px': return 8;
-            case 'em': return 0.5;
-            case 'rem': return 0.5;
-            case '%': return 10;
-            default: return 8;
-        }
-    };
-
-    const getStepValue = (unit: SizeUnit): number => {
-        switch (unit) {
-            case 'px': return 1;
-            case 'em': return 0.1;
-            case 'rem': return 0.1;
-            case '%': return 5;
-            default: return 1;
-        }
-    };
-
-    const handleIconSizeChange = (value: number | undefined): void => {
-        if (value !== undefined) {
-            onIconSizeChange(`${value}${iconSizeData.unit}`);
-        }
-    };
-
-    const handleLabelSizeChange = (value: number | undefined): void => {
-        if (value !== undefined) {
-            onLabelSizeChange(`${value}${labelSizeData.unit}`);
-        }
-    };
-
-    const handleIconUnitChange = (unit: SizeUnit): void => {
-        const newValue = Math.min(Math.max(iconSizeData.value, getMinValue(unit)), getMaxValue(unit));
-        onIconSizeChange(`${newValue}${unit}`);
-    };
-
-    const handleLabelUnitChange = (unit: SizeUnit): void => {
-        const newValue = Math.min(Math.max(labelSizeData.value, getMinValue(unit)), getMaxValue(unit));
-        onLabelSizeChange(`${newValue}${unit}`);
-    };
+    const iconSizeData = parseSize(iconSize ?? '24px');
+    const labelSizeData = parseSize(labelSize ?? '14px');
 
     const handleIconColorChange = (color: string): void => {
         onIconColorChange(color);
@@ -169,135 +103,77 @@ const IconSettings = ({
     };
 
     return (
-        <PanelBody
-            title={__('Icon Settings', 'jankx')}
-            icon={color}
-            initialOpen={false}
-        >
-            <SelectControl
-                label={__('Icon Style', 'jankx')}
+        <Panel title={__('Icon', 'jankx')} icon={color}>
+            <Select
+                label={__('Icon style', 'jankx')}
                 value={iconStyle}
                 options={iconStyleOptions}
                 onChange={(value: string) => onIconStyleChange(value as IconSettingsProps['iconStyle'])}
-                help={__('Chọn style cho icon (Material Icons)', 'jankx')}
+                help={__('Only applies to Material Icons.', 'jankx')}
             />
 
-            <div className="jankx-size-control">
-                <label className="jankx-size-control__label">
-                    {__('Icon Size', 'jankx')}
-                </label>
-                <Flex gap={2} align="flex-end">
-                    <FlexItem>
-                        <RangeControl
-                            value={iconSizeData.value}
-                            onChange={handleIconSizeChange}
-                            min={getMinValue(iconSizeData.unit)}
-                            max={getMaxValue(iconSizeData.unit)}
-                            step={getStepValue(iconSizeData.unit)}
-                            help={__('Kích thước icon', 'jankx')}
-                        />
-                    </FlexItem>
-                    <FlexItem>
-                        <SelectControl
-                            value={iconSizeData.unit}
-                            options={unitOptions}
-                            onChange={(value: string) => handleIconUnitChange(value as SizeUnit)}
-                            hideLabelFromVision={true}
-                            className="jankx-size-control__unit-select"
-                        />
-                    </FlexItem>
-                </Flex>
-            </div>
+            <Unit
+                label={__('Icon size', 'jankx')}
+                value={`${iconSizeData.value}${iconSizeData.unit}`}
+                units={unitOptions}
+                onChange={(value?: string) => onIconSizeChange(value || '')}
+            />
 
-            <div className="jankx-icon-settings__color">
-                <label className="jankx-icon-settings__label">
-                    {__('Icon Color', 'jankx')}
-                </label>
-                <ColorPicker
-                    color={iconColor}
-                    onChangeComplete={(color) => handleIconColorChange(typeof color === 'string' ? color : color.hex)}
-                    enableAlpha={false}
-                />
-            </div>
+            <ColorField
+                label={__('Icon color', 'jankx')}
+                value={iconColor}
+                onChange={handleIconColorChange}
+            />
 
-            <SelectControl
+            <Select
                 label={__('Alignment', 'jankx')}
                 value={iconAlignment}
-                options={alignmentOptions.map(option => ({
-                    label: option.label,
-                    value: option.value
-                }))}
+                options={alignmentOptions.map((option) => ({ label: option.label, value: option.value }))}
                 onChange={(value: string) => onIconAlignmentChange(value as IconSettingsProps['iconAlignment'])}
             />
 
-            <ToggleControl
-                label={__('Show Label', 'jankx')}
+            <Toggle
+                label={__('Show label', 'jankx')}
                 checked={showLabel}
                 onChange={onShowLabelChange}
-                help={__('Hiển thị text label cùng với icon', 'jankx')}
+                help={__('Show a text label next to the icon.', 'jankx')}
             />
 
             {showLabel && (
                 <>
-                    <TextControl
-                        label={__('Label Text', 'jankx')}
+                    <Text
+                        label={__('Label text', 'jankx')}
                         value={iconLabel}
                         onChange={onIconLabelChange}
-                        placeholder={__('Enter label text...', 'jankx')}
+                        placeholder={__('Enter label text', 'jankx')}
                     />
 
-                    <SelectControl
-                        label={__('Label Position', 'jankx')}
+                    <Select
+                        label={__('Label position', 'jankx')}
                         value={labelPosition}
                         options={labelPositionOptions}
                         onChange={(value: string) => onLabelPositionChange(value as IconSettingsProps['labelPosition'])}
                     />
 
-                    <div className="jankx-size-control">
-                        <label className="jankx-size-control__label">
-                            {__('Label Size', 'jankx')}
-                        </label>
-                        <Flex gap={2} align="flex-end">
-                            <FlexItem>
-                                <RangeControl
-                                    value={labelSizeData.value}
-                                    onChange={handleLabelSizeChange}
-                                    min={getMinValue(labelSizeData.unit)}
-                                    max={getMaxValue(labelSizeData.unit)}
-                                    step={getStepValue(labelSizeData.unit)}
-                                    help={__('Kích thước text label', 'jankx')}
-                                />
-                            </FlexItem>
-                            <FlexItem>
-                                <SelectControl
-                                    value={labelSizeData.unit}
-                                    options={unitOptions}
-                                    onChange={(value: string) => handleLabelUnitChange(value as SizeUnit)}
-                                    hideLabelFromVision={true}
-                                    className="jankx-size-control__unit-select"
-                                />
-                            </FlexItem>
-                        </Flex>
-                    </div>
+                    <Unit
+                        label={__('Label size', 'jankx')}
+                        value={`${labelSizeData.value}${labelSizeData.unit}`}
+                        units={unitOptions}
+                        onChange={(value?: string) => onLabelSizeChange(value || '')}
+                    />
 
-                    <div className="jankx-icon-settings__color">
-                        <label className="jankx-icon-settings__label">
-                            {__('Label Color', 'jankx')}
-                        </label>
-                        <ColorPicker
-                            color={labelColor || iconColor}
-                            onChangeComplete={(color) => onLabelColorChange(typeof color === 'string' ? color : color.hex)}
-                            enableAlpha={false}
-                        />
-                        {(!labelColor || labelColor === iconColor) && (
-                            <p className="jankx-icon-settings__color-help">
-                                {__('Màu text giống với màu icon', 'jankx')}
-                            </p>
-                        )}
-                    </div>
+                    <ColorField
+                        label={__('Label color', 'jankx')}
+                        value={labelColor || iconColor}
+                        onChange={onLabelColorChange}
+                    />
+
+                    {(!labelColor || labelColor === iconColor) && (
+                        <Hint>{__('The label uses the icon color.', 'jankx')}</Hint>
+                    )}
                 </>
             )}
-        </PanelBody>
+        </Panel>
     );
 };
 

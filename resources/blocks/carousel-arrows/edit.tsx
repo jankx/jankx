@@ -1,14 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import type { CSSProperties } from 'react';
-import {
-	useBlockProps,
-	InspectorControls,
-} from '@wordpress/block-editor';
-import {
-	PanelBody,
-	ToggleControl,
-	SelectControl,
-} from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import {
 	NavButtonStyleSettings,
 	NavIconSettings,
@@ -67,7 +63,7 @@ export default function Edit( {
 
 	const blockProps = useBlockProps( {
 		className: [
-			'carousel-arrows-editor-preview',
+			useBlockUi('carousel-arrows-editor-preview'),
 			`carousel-arrows-position--${ arrowsPosition }`,
 			! showArrows ? 'carousel-arrows--hidden' : '',
 			alwaysShowArrows ? 'carousel-arrows--always-show' : '',
@@ -104,12 +100,9 @@ export default function Edit( {
 
 	return (
 		<>
-			<InspectorControls>
-				<PanelBody
-					title={ __( 'Carousel Arrows', 'jankx' ) }
-					initialOpen={ true }
-				>
-					<ToggleControl
+			<Inspector>
+				<Panel title={ __( 'Arrows', 'jankx' ) } defaultOpen>
+					<Toggle
 						label={ __( 'Show prev/next arrows', 'jankx' ) }
 						checked={ showArrows }
 						onChange={ ( value ) =>
@@ -117,7 +110,7 @@ export default function Edit( {
 						}
 					/>
 					{ showArrows && (
-						<ToggleControl
+						<Toggle
 							label={ __( 'Always show arrows', 'jankx' ) }
 							help={ __(
 								'Always keep buttons visible even when at the start or end of slides.',
@@ -129,7 +122,7 @@ export default function Edit( {
 							}
 						/>
 					) }
-					<SelectControl
+					<Select
 						label={ __( 'Arrows position', 'jankx' ) }
 						value={ arrowsPosition }
 						options={ [
@@ -149,28 +142,22 @@ export default function Edit( {
 							} )
 						}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody
-					title={ __( 'Icon Style', 'jankx' ) }
-					initialOpen={ false }
-				>
+				<Panel title={ __( 'Icon', 'jankx' ) }>
 					<NavIconSettings
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody
-					title={ __( 'Button Style', 'jankx' ) }
-					initialOpen={ false }
-				>
+				<Panel title={ __( 'Buttons', 'jankx' ) }>
 					<NavButtonStyleSettings
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 
 			{ /* Canvas render: arrows positioned relative to parent carousel */ }
 			<div { ...blockProps }>

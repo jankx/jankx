@@ -2,7 +2,6 @@ import { __ } from '@wordpress/i18n';
 import {
     useBlockProps,
     useInnerBlocksProps,
-    InspectorControls,
     BlockPreview,
     BlockContextProvider,
     store as blockEditorStore,
@@ -10,16 +9,14 @@ import {
 } from '@wordpress/block-editor';
 import { store as coreStore } from '@wordpress/core-data';
 import { useResizeObserver } from '@wordpress/compose';
-import {
-    PanelBody,
-    SelectControl,
-    ToggleControl,
-    RangeControl,
-    TextControl,
-    Button,
-    Tooltip,
-    FocalPointPicker,
-} from '@wordpress/components';
+import { Button, Tooltip, FocalPointPicker } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import Field from '../../shared/ui/Field';
+import { Hint } from '../../shared/ui/Typography';
+import { Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useMemo, useEffect, useState, useRef, useCallback } from '@wordpress/element';
 import { useSelect, useDispatch } from '@wordpress/data';
 import type { CSSProperties } from 'react';
@@ -740,7 +737,7 @@ export default function Edit({
     }, [defaultBlocks, convertToTemplate]);
 
     const blockProps = useBlockProps({
-        className: `dynamic-data-template content-loop-layout--${templateLayout}`,
+        className: `dynamic-data-template content-loop-layout--${templateLayout} ${useBlockUi()}`.trim(),
         ...(thumbnailPosition && { 'data-thumbnail-position': thumbnailPosition }),
         style: {
             ...(templateLayout === 'overlap-card' ? {
@@ -808,11 +805,11 @@ export default function Edit({
     }, [columns, slidesToScroll]);
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Template Settings', 'jankx')} initialOpen={true}>
+            <Inspector>
+                <Panel title={__('Template', 'jankx')} defaultOpen>
                     <div className="jankx-layout-chooser">
-                        <label className="jankx-layout-chooser__label">{__('Content Loop Layout', 'jankx')}</label>
-                        <div className="jankx-layout-chooser__group" style={{display:'flex',gap:'2px'}}>
+                        <label className="jankx-layout-chooser__label">{__('Content loop layout', 'jankx')}</label>
+                        <div className="jankx-layout-chooser__group">
                             {[
                                 { label: __('Default', 'jankx'), value: 'default' },
                                 { label: __('Boxed', 'jankx'), value: 'boxed' },
@@ -835,8 +832,8 @@ export default function Edit({
                         <p className="jankx-layout-chooser__help">{__('Choose the overall item layout style. Changing this will reset item content.', 'jankx')}</p>
                     </div>
 
-                    <SelectControl
-                        label={__('Item Spacing', 'jankx')}
+                    <Select
+                        label={__('Item spacing', 'jankx')}
                         value={itemSpacing}
                         options={[
                             { label: __('None', 'jankx'), value: 'none' },
@@ -846,14 +843,14 @@ export default function Edit({
                         ]}
                         onChange={(value: string): void => setAttributes({ itemSpacing: value })}
                     />
-                    <ToggleControl
-                        label={__('Show Item Border', 'jankx')}
+                    <Toggle
+                        label={__('Show item border', 'jankx')}
                         checked={showItemBorder}
                         onChange={(value: boolean): void => setAttributes({ showItemBorder: value })}
                     />
                     {showItemBorder && (
-                        <RangeControl
-                            label={__('Border Radius', 'jankx')}
+                        <Range
+                            label={__('Border radius', 'jankx')}
                             value={itemBorderRadius}
                             onChange={(value: number | undefined): void =>
                                 setAttributes({ itemBorderRadius: value || 0 })
@@ -862,7 +859,7 @@ export default function Edit({
                             max={50}
                         />
                     )}
-                    <SelectControl
+                    <Select
                         label={__('Position', 'jankx')}
                         value={positionType}
                         options={[
@@ -871,94 +868,78 @@ export default function Edit({
                             { label: __('Absolute', 'jankx'), value: 'absolute' },
                         ]}
                         onChange={(value: string) => setAttributes({ positionType: value as 'none' | 'relative' | 'absolute' })}
-                        help={__('CSS position của wrapper item. Mặc định: relative.', 'jankx')}
+                        help={__('CSS position of the item wrapper. Defaults to relative.', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
                 {templateLayout === 'overlap-card' && (
-                    <PanelBody title={__('Overlap Card Settings', 'jankx')} initialOpen={true}>
-                        <TextControl
-                            label={__('Margin Top', 'jankx')}
+                    <Panel title={__('Overlap card', 'jankx')}>
+                        <Text
+                            label={__('Margin top', 'jankx')}
                             value={overlapMarginTop}
                             onChange={(value: string) => setAttributes({ overlapMarginTop: value })}
-                            help={__('Tiếp xúc với hình ảnh, e.g. -60px', 'jankx')}
+                            help={__('Negative value pulls the card over the image, e.g. -60px', 'jankx')}
                         />
-                        <TextControl
+                        <Text
                             label={__('Padding', 'jankx')}
                             value={overlapPadding}
                             onChange={(value: string) => setAttributes({ overlapPadding: value })}
                             help={__('e.g. 20px', 'jankx')}
                         />
-                        <TextControl
-                            label={__('Border Radius', 'jankx')}
+                        <Text
+                            label={__('Border radius', 'jankx')}
                             value={overlapBorderRadius}
                             onChange={(value: string) => setAttributes({ overlapBorderRadius: value })}
                             help={__('e.g. 8px', 'jankx')}
                         />
-                        <div className="components-base-control">
-                            <label className="components-base-control__label">
-                                {__('Background Color', 'jankx')}
-                            </label>
-                            <div className="components-color-palette-control__color-indicator-wrapper">
-                                <input
-                                    type="color"
-                                    value={normalizeHexColor(overlapBackgroundColor, '#ffffff')}
-                                    onChange={(e) => setAttributes({ overlapBackgroundColor: e.target.value })}
-                                    style={{ width: '100%', height: '40px' }}
-                                />
-                            </div>
-                        </div>
-                    </PanelBody>
+                        <ColorField
+                            label={__('Background color', 'jankx')}
+                            value={normalizeHexColor(overlapBackgroundColor, '#ffffff')}
+                            onChange={(value?: string) =>
+                                setAttributes({ overlapBackgroundColor: value })
+                            }
+                        />
+                    </Panel>
                 )}
 
                 {templateLayout === 'hero-overlay' && (
-                    <PanelBody title={__('Hero Overlay Settings', 'jankx')} initialOpen={true}>
-                        <TextControl
-                            label={__('Min Height', 'jankx')}
+                    <Panel title={__('Hero overlay', 'jankx')}>
+                        <Text
+                            label={__('Min height', 'jankx')}
                             value={heroMinHeight}
                             onChange={(value: string) => setAttributes({ heroMinHeight: value })}
                             help={__('e.g. 320px, 50vh', 'jankx')}
                         />
-                        <TextControl
-                            label={__('Border Radius', 'jankx')}
+                        <Text
+                            label={__('Border radius', 'jankx')}
                             value={heroBorderRadius}
                             onChange={(value: string) => setAttributes({ heroBorderRadius: value })}
                             help={__('e.g. 12px, 0px', 'jankx')}
                         />
-                        <TextControl
-                            label={__('Content Padding', 'jankx')}
+                        <Text
+                            label={__('Content padding', 'jankx')}
                             value={heroContentPadding}
                             onChange={(value: string) => setAttributes({ heroContentPadding: value })}
                             help={__('e.g. 5px 10px', 'jankx')}
                         />
-                        <div className="components-base-control">
-                            <label className="components-base-control__label">
-                                {__('Fallback Background', 'jankx')}
-                            </label>
-                            <TextControl
-                                label=""
-                                value={heroFallbackBackground}
-                                onChange={(value: string) => setAttributes({ heroFallbackBackground: value })}
-                                help={__('Color or gradient shown when no featured image. e.g. #1a1a2e or linear-gradient(...)', 'jankx')}
-                            />
-                        </div>
-                        <div className="components-base-control">
-                            <label className="components-base-control__label">
-                                {__('Overlay Gradient', 'jankx')}
-                            </label>
-                            <TextControl
-                                label=""
-                                value={heroOverlayGradient}
-                                onChange={(value: string) => setAttributes({ heroOverlayGradient: value })}
-                                help={__('CSS gradient for the dark overlay on top of the image.', 'jankx')}
-                            />
-                        </div>
-                    </PanelBody>
+                        <Text
+                            label={__('Fallback background', 'jankx')}
+                            value={heroFallbackBackground}
+                            onChange={(value: string) => setAttributes({ heroFallbackBackground: value })}
+                            help={__('Color or gradient shown when no featured image. e.g. #1a1a2e or linear-gradient(...)', 'jankx')}
+                        />
+                        <Text
+                            label={__('Overlay gradient', 'jankx')}
+                            value={heroOverlayGradient}
+                            onChange={(value: string) => setAttributes({ heroOverlayGradient: value })}
+                            help={__('CSS gradient for the dark overlay on top of the image.', 'jankx')}
+                        />
+                    </Panel>
                 )}
 
-                <PanelBody title={__('Image Settings', 'jankx')} initialOpen={false}>
-                    <SelectControl
-                        label={__('Thumbnail Position', 'jankx')}
+                <Panel title={__('Image', 'jankx')}>
+                    <Select
+                        label={__('Thumbnail position', 'jankx')}
                         value={thumbnailPosition || 'top'}
                         options={[
                             { label: __('Top (Default)', 'jankx'), value: 'top' },
@@ -970,11 +951,11 @@ export default function Edit({
                         help={__('Choose where the featured image appears relative to the content.', 'jankx')}
                     />
 
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Item Background', 'jankx')} initialOpen={false}>
-                    <SelectControl
-                        label={__('Background Type', 'jankx')}
+                <Panel title={__('Item background', 'jankx')}>
+                    <Select
+                        label={__('Background type', 'jankx')}
                         value={itemBgType}
                         options={[
                             { label: __('None', 'jankx'), value: 'none' },
@@ -985,25 +966,17 @@ export default function Edit({
                     />
 
                     {itemBgType === 'color' && (
-                        <div className="components-base-control">
-                            <label className="components-base-control__label">
-                                {__('Background Color', 'jankx')}
-                            </label>
-                            <div className="components-color-palette-control__color-indicator-wrapper">
-                                <input
-                                    type="color"
-                                    value={normalizeHexColor(itemBgColor, '#ffffff')}
-                                    onChange={(e) => setAttributes({ itemBgColor: e.target.value })}
-                                    style={{ width: '100%', height: '40px' }}
-                                />
-                            </div>
-                        </div>
+                        <ColorField
+                            label={__('Background color', 'jankx')}
+                            value={normalizeHexColor(itemBgColor, '#ffffff')}
+                            onChange={(value?: string) => setAttributes({ itemBgColor: value })}
+                        />
                     )}
 
                     {itemBgType === 'image' && (
                         <>
-                            <SelectControl
-                                label={__('Image Source', 'jankx')}
+                            <Select
+                                label={__('Image source', 'jankx')}
                                 value={itemBgImageSource}
                                 options={[
                                     { label: __('Custom Image', 'jankx'), value: 'custom' },
@@ -1044,12 +1017,12 @@ export default function Edit({
                             )}
 
                             {itemBgImageSource === 'featured' && (
-                                <p className="components-base-control__help">
+                                <Hint>
                                     {__('Will use each item\'s featured image as background.', 'jankx')}
-                                </p>
+                            </Hint>
                             )}
 
-                            <SelectControl
+                            <Select
                                 label={__('Background Size', 'jankx')}
                                 value={itemBgSize}
                                 options={[
@@ -1060,7 +1033,7 @@ export default function Edit({
                                 onChange={(value) => setAttributes({ itemBgSize: value as any })}
                             />
 
-                            <SelectControl
+                            <Select
                                 label={__('Background Repeat', 'jankx')}
                                 value={itemBgRepeat}
                                 options={[
@@ -1072,10 +1045,7 @@ export default function Edit({
                                 onChange={(value) => setAttributes({ itemBgRepeat: value as any })}
                             />
 
-                            <div className="components-base-control">
-                                <label className="components-base-control__label">
-                                    {__('Background Position', 'jankx')}
-                                </label>
+                            <Field label={__('Background position', 'jankx')}>
                                 <FocalPointPicker
                                     value={parseFocalPointToCssPosition(itemBgPosition)}
                                     onChange={(point) => setAttributes({
@@ -1089,24 +1059,14 @@ export default function Edit({
                                     url={itemBgImageUrl || undefined}
                                     style={{ width: '100%', height: 120 }}
                                 />
-                            </div>
+                            </Field>
 
-                            <div className="components-base-control">
-                                <label className="components-base-control__label">
-                                    {__('Overlay Color', 'jankx')}
-                                </label>
-                                <div className="components-color-palette-control__color-indicator-wrapper">
-                                    <input
-                                        type="color"
-                                        value={normalizeHexColor(itemBgOverlay, '#000000')}
-                                        onChange={(e) => setAttributes({ itemBgOverlay: e.target.value })}
-                                        style={{ width: '100%', height: '40px' }}
-                                    />
-                                </div>
-                                <p className="components-base-control__help">
-                                    {__('Optional color overlay on top of background image.', 'jankx')}
-                                </p>
-                            </div>
+                            <ColorField
+                                label={__('Overlay color', 'jankx')}
+                                value={normalizeHexColor(itemBgOverlay, '#000000')}
+                                onChange={(value?: string) => setAttributes({ itemBgOverlay: value })}
+                                help={__('Optional color overlay on top of background image.', 'jankx')}
+                            />
                         </>
                     )}
                     {(itemBgType === 'color' || itemBgType === 'image') && (
@@ -1117,7 +1077,7 @@ export default function Edit({
                         />
                     )}
                     {(itemBgType === 'color' || itemBgType === 'image') && (
-                        <SelectControl
+                        <Select
                             label={__('Content Vertical Align', 'jankx')}
                             value={itemBgContentAlign}
                             options={[
@@ -1128,12 +1088,12 @@ export default function Edit({
                             onChange={(value) => setAttributes({ itemBgContentAlign: value as any })}
                         />
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
-            <InspectorControls>
-                <PanelBody title={__('Overlay Icon Settings', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Overlay Icon Settings', 'jankx')} initialOpen={true}>
+                    <Select
                         label={__('Overlay Source', 'jankx')}
                         value={(overlayIconType || 'class') as 'class' | 'image' | 'text'}
                         options={[
@@ -1178,13 +1138,13 @@ export default function Edit({
                         </>
                     ) : overlayIconType === 'text' ? (
                         <>
-                            <TextControl
+                            <Text
                                 label={__('Symbol Text', 'jankx')}
                                 value={overlayIconText}
                                 onChange={(value) => setAttributes({ overlayIconText: value })}
                                 help={__('Ví dụ: ▶, ★, ▷', 'jankx')}
                             />
-                            <RangeControl
+                            <Range
                                 label={__('Rotate (deg)', 'jankx')}
                                 value={overlayIconRotate || 0}
                                 onChange={(value) => setAttributes({ overlayIconRotate: value || 0 })}
@@ -1194,7 +1154,7 @@ export default function Edit({
                             />
                         </>
                     ) : (
-                        <TextControl
+                        <Text
                             label={__('Icon Class', 'jankx')}
                             value={overlayIcon}
                             onChange={(value) => setAttributes({ overlayIcon: value })}
@@ -1204,7 +1164,7 @@ export default function Edit({
 
                     {(overlayIconType === 'image' ? !!overlayIconImageUrl : (overlayIconType === 'text' ? !!overlayIconText : !!overlayIcon)) && (
                         <>
-                            <SelectControl
+                            <Select
                                 label={__('Display Mode', 'jankx')}
                                 value={overlayIconShowMode || 'always-show'}
                                 options={[
@@ -1215,7 +1175,7 @@ export default function Edit({
                                 onChange={(value) => setAttributes({ overlayIconShowMode: value as any })}
                             />
 
-                            <SelectControl
+                            <Select
                                 label={__('Icon Position', 'jankx')}
                                 value={overlayIconPosition || 'center'}
                                 options={[
@@ -1228,7 +1188,7 @@ export default function Edit({
                                 onChange={(value) => setAttributes({ overlayIconPosition: value as any })}
                             />
 
-                            <SelectControl
+                            <Select
                                 label={__('Target Area', 'jankx')}
                                 value={overlayIconTarget || 'featured-image'}
                                 options={[
@@ -1240,7 +1200,7 @@ export default function Edit({
                                 help={__('Choose where the overlay icon should appear', 'jankx')}
                             />
 
-                            <RangeControl
+                            <Range
                                 label={__('Icon Size', 'jankx')}
                                 value={overlayIconSize || 24}
                                 onChange={(value) => setAttributes({ overlayIconSize: value || 24 })}
@@ -1249,42 +1209,24 @@ export default function Edit({
                                 step={1}
                             />
 
-                            <div className="components-base-control">
-                                <label className="components-base-control__label">
-                                    {__('Icon Color', 'jankx')}
-                                </label>
-                                <div className="components-color-palette-control__color-indicator-wrapper">
-                                    <input
-                                        type="color"
-                                        value={normalizeHexColor(overlayIconColor, '#ffffff')}
-                                        onChange={(e) => setAttributes({ overlayIconColor: e.target.value })}
-                                        style={{ width: '100%', height: '40px' }}
-                                    />
-                                </div>
-                            </div>
+                            <ColorField
+                                label={__('Icon color', 'jankx')}
+                                value={normalizeHexColor(overlayIconColor, '#ffffff')}
+                                onChange={(value?: string) => setAttributes({ overlayIconColor: value })}
+                            />
 
-                            <div className="components-base-control">
-                                <label className="components-base-control__label">
-                                    {__('Icon Background', 'jankx')}
-                                </label>
-                                <div className="components-color-palette-control__color-indicator-wrapper">
-                                    <input
-                                        type="color"
-                                        value={normalizeHexColor(overlayIconBackground, '#000000')}
-                                        onChange={(e) => setAttributes({ overlayIconBackground: e.target.value })}
-                                        style={{ width: '100%', height: '40px' }}
-                                    />
-                                </div>
-                                <p className="components-base-control__help">
-                                    {__('Use RGBA format for transparency (e.g., rgba(0,0,0,0.5))', 'jankx')}
-                                </p>
-                            </div>
+                            <ColorField
+                                label={__('Icon background', 'jankx')}
+                                value={normalizeHexColor(overlayIconBackground, '#000000')}
+                                onChange={(value?: string) => setAttributes({ overlayIconBackground: value })}
+                                help={__('Use RGBA format for transparency (e.g., rgba(0,0,0,0.5))', 'jankx')}
+                            />
                         </>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Scroll Animation', 'jankx')} initialOpen={false}>
-                    <SelectControl
+                <Panel title={__('Scroll Animation', 'jankx')} >
+                    <Select
                         label={__('Animation Type', 'jankx')}
                         value={animationType || 'none'}
                         options={[
@@ -1307,7 +1249,7 @@ export default function Edit({
                     />
                     {animationType !== 'none' && (
                         <>
-                            <RangeControl
+                            <Range
                                 label={__('Animation Duration (ms)', 'jankx')}
                                 value={animationDuration || 1000}
                                 onChange={(value) => setAttributes({ animationDuration: value || 1000 })}
@@ -1315,7 +1257,7 @@ export default function Edit({
                                 max={5000}
                                 step={100}
                             />
-                            <RangeControl
+                            <Range
                                 label={__('Animation Delay (ms)', 'jankx')}
                                 value={animationDelay || 0}
                                 onChange={(value) => setAttributes({ animationDelay: value || 0 })}
@@ -1323,7 +1265,7 @@ export default function Edit({
                                 max={5000}
                                 step={100}
                             />
-                            <SelectControl
+                            <Select
                                 label={__('Animation Target', 'jankx')}
                                 value={animationTarget || 'entry'}
                                 options={[
@@ -1332,7 +1274,7 @@ export default function Edit({
                                 ]}
                                 onChange={(value) => setAttributes({ animationTarget: value as any })}
                             />
-                            <ToggleControl
+                            <Toggle
                                 label={__('Reverse Animation on Scroll Out', 'jankx')}
                                 checked={animationReverse}
                                 onChange={(value) => setAttributes({ animationReverse: value })}
@@ -1340,10 +1282,10 @@ export default function Edit({
                             />
                         </>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Hover Animation', 'jankx')} initialOpen={false}>
-                    <SelectControl
+                <Panel title={__('Hover Animation', 'jankx')} >
+                    <Select
                         label={__('Hover Animation', 'jankx')}
                         value={hoverAnimation}
                         options={[
@@ -1386,7 +1328,7 @@ export default function Edit({
                         onChange={(value) => setAttributes({ hoverAnimation: value })}
                         help={__('animate.css effect when hovering over an item', 'jankx')}
                     />
-                    <SelectControl
+                    <Select
                         label={__('Unhover Animation', 'jankx')}
                         value={unhoverAnimation}
                         options={[
@@ -1419,38 +1361,38 @@ export default function Edit({
                         onChange={(value) => setAttributes({ unhoverAnimation: value })}
                         help={__('animate.css effect when mouse leaves an item', 'jankx')}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
-            <InspectorControls>
-                <PanelBody title={__('Overlay Settings', 'jankx')} initialOpen={false}>
-                    <ToggleControl
-                        label={__('Enable Overlay', 'jankx')}
+            <Inspector>
+                <Panel title={__('Overlay', 'jankx')}>
+                    <Toggle
+                        label={__('Enable overlay', 'jankx')}
                         checked={enableOverlay || false}
                         onChange={(value) => setAttributes({ enableOverlay: value })}
                         help={__('Enable gradient overlay on the item', 'jankx')}
                     />
                     {enableOverlay && (
                         <>
-                            <TextControl
-                                label={__('Overlay Gradient', 'jankx')}
+                            <Text
+                                label={__('Overlay gradient', 'jankx')}
                                 value={overlayGradient || ''}
                                 onChange={(value) => setAttributes({ overlayGradient: value })}
                                 help={__('CSS gradient value (e.g., linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%))', 'jankx')}
                             />
-                            <ToggleControl
-                                label={__('Link Overlay to Post', 'jankx')}
+                            <Toggle
+                                label={__('Link overlay to post', 'jankx')}
                                 checked={overlayLinkToPost || false}
                                 onChange={(value) => setAttributes({ overlayLinkToPost: value })}
                                 help={__('Make the entire overlay clickable and link to the post', 'jankx')}
                             />
                         </>
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
             <div {...blockProps}>
                 {displayLayout === 'carousel' ? (
-                    <div className={`dynamic-data-template__carousel columns-${columns}`} style={{ position: 'relative' }}>
+                    <div className={`dynamic-data-template__carousel columns-${columns}`}>
                         {showArrows ? (
                             <div className="dynamic-data-template__carousel-nav">
                                 <button type="button" className="carousel-nav carousel-prev" onClick={() => scrollBySlides(-1)} aria-label={__('Previous slide', 'jankx')}>

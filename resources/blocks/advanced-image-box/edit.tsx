@@ -10,7 +10,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useState, useRef } from '@wordpress/element';
 import {
 	BlockControls,
-	InspectorControls,
 	MediaReplaceFlow,
 	RichText,
 	useBlockProps,
@@ -25,22 +24,18 @@ import { useSelect, useDispatch } from '@wordpress/data';
 import { crop, edit as editIcon, link, linkOff, plus, external } from '@wordpress/icons';
 import { isBlobURL } from '@wordpress/blob';
 import {
-	PanelBody,
-	SelectControl,
-	RangeControl,
-	ToggleControl,
-	TextControl,
-	// Use ColorPalette to leverage Gutenberg theme color settings
-	ColorPicker,
-	ColorPalette,
 	Notice,
 	Button,
 	ToolbarGroup,
 	ToolbarButton,
 	Popover,
-	__experimentalToolsPanel as ToolsPanel,
-	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint, SubHeading } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 
 /**
  * Internal dependencies
@@ -247,28 +242,19 @@ export default function edit({
 		switch (option.type) {
 			case 'text':
 				return (
-					<div key={option.name} style={{ marginBottom: '16px' }}>
-						<label style={{ display: 'block', marginBottom: '4px' }}>
-							{option.label}
-						</label>
-						<input
-							type="text"
-							value={String(value || '')}
-							onChange={(e) => handlePresetOptionChange(option.name, e.target.value)}
-							style={{ width: '100%' }}
-						/>
-						{option.help && (
-							<p style={{ fontSize: '12px', color: '#757575', marginTop: '4px' }}>
-								{option.help}
-							</p>
-						)}
-					</div>
+					<Text
+						key={option.name}
+						label={option.label}
+						value={String(value || '')}
+						onChange={(newValue: string) => handlePresetOptionChange(option.name, newValue)}
+						help={option.help}
+					/>
 				);
 
 			case 'number':
 			case 'range':
 				return (
-					<RangeControl
+					<Range
 						key={option.name}
 						label={option.label}
 						value={Number(value ?? option.default ?? 0)}
@@ -280,63 +266,47 @@ export default function edit({
 					/>
 				);
 
-			case 'color':
-				// Use Gutenberg ColorPalette so preset color options follow editor/theme palettes.
-				// Also provide an opacity slider (alpha). ColorPalette returns a hex value, so alpha
-				// is stored separately and combined into rgba(...) when alpha < 1.
+			case 'color': {
+				// The stored value can be a hex or an rgba() string. Colors are edited
+				// through the shared ColorField (theme palette when available) and the
+				// alpha channel through its own range control.
+				const { colorHex: storedHex, alpha: storedAlpha } = parseColorAndAlpha(value as string);
+				const colorValue = storedHex || String(option.default ?? '#000000');
+				const alphaValue = Number(storedAlpha ?? 1);
+
 				return (
-					<div key={option.name} style={{ marginBottom: '16px' }}>
-						<label style={{ display: 'block', marginBottom: '6px' }}>{option.label}</label>
-						{
-							// Parse stored value to split into hex and alpha
-							(() => {
-								const { colorHex: storedHex, alpha: storedAlpha } = parseColorAndAlpha(value as string);
-								const colorValue = storedHex || String(option.default ?? '#000000');
-								const alphaValue = Number(storedAlpha ?? 1);
-
-								if (editorColors && editorColors.length > 0) {
-									return (
-										<>
-											<ColorPalette
-												value={String(colorValue)}
-												onChange={(newHex) => handlePresetOptionChange(option.name, combineHexAndAlpha(String(newHex || colorValue), alphaValue))}
-												colors={editorColors}
-											/>
-											<div style={{ marginTop: '6px' }}>
-												<label style={{ display: 'block', marginBottom: '4px' }}>{__('Opacity')}</label>
-												<RangeControl
-													value={alphaValue}
-													onChange={(newAlpha) => handlePresetOptionChange(option.name, combineHexAndAlpha(String(colorValue), Number(newAlpha)))}
-													min={0}
-													max={1}
-													step={0.01}
-												/>
-											</div>
-										</>
-									);
-								}
-
-								// Fallback: use ColorPicker which supports alpha as rgba string
-								return (
-									<ColorPicker
-										color={String(value ?? option.default ?? '#000000')}
-										onChange={(newValue) => handlePresetOptionChange(option.name, newValue)}
-									/>
-								);
-							})()
-						}
-
-						{option.help && (
-							<p style={{ fontSize: '12px', color: '#757575', marginTop: '4px' }}>
-								{option.help}
-							</p>
-						)}
+					<div key={option.name}>
+						<ColorField
+							label={option.label}
+							value={String(colorValue)}
+							onChange={(newHex?: string) =>
+								handlePresetOptionChange(
+									option.name,
+									combineHexAndAlpha(String(newHex || colorValue), alphaValue)
+								)
+							}
+						/>
+						<Range
+							label={__('Opacity', 'jankx')}
+							value={alphaValue}
+							onChange={(newAlpha?: number) =>
+								handlePresetOptionChange(
+									option.name,
+									combineHexAndAlpha(String(colorValue), Number(newAlpha))
+								)
+							}
+							min={0}
+							max={1}
+							step={0.01}
+						/>
+						{option.help ? <Hint>{option.help}</Hint> : null}
 					</div>
 				);
+			}
 
 			case 'select':
 				return (
-					<SelectControl
+					<Select
 						key={option.name}
 						label={option.label}
 						value={String(value ?? option.default ?? '')}
@@ -351,7 +321,7 @@ export default function edit({
 
 			case 'toggle':
 				return (
-					<ToggleControl
+					<Toggle
 						key={option.name}
 						label={option.label}
 						checked={Boolean(value ?? option.default ?? false)}
@@ -445,6 +415,7 @@ export default function edit({
 			'has-overlay': showOverlayOnHover,
 			'has-hover-effect': imageHoverEffect && imageHoverEffect !== 'none',
 			'is-selected': isSelected,
+			[useBlockUi()]: true,
 			...(currentPreset?.className ? { [currentPreset.className]: true } : {}),
 		}),
 	});
@@ -740,10 +711,10 @@ export default function edit({
 				</Popover>
 			)}
 
-			<InspectorControls>
-				<PanelBody title={__('Preset')} initialOpen={true}>
-					<SelectControl
-						label={__('Layout Preset')}
+			<Inspector>
+				<Panel title={__('Preset', 'jankx')} defaultOpen>
+					<Select
+						label={__('Layout preset')}
 						value={preset || ''}
 						options={[
 							{ label: __('None', 'jankx'), value: '' },
@@ -757,29 +728,25 @@ export default function edit({
 					/>
 
 					{currentPreset && currentPreset.description && (
-						<p style={{ fontSize: '12px', color: '#757575', marginTop: '8px' }}>
-							{currentPreset.description}
-						</p>
+						<Hint>{currentPreset.description}</Hint>
 					)}
 
 					{currentPreset && currentPreset.options && currentPreset.options.length > 0 && (
-						<div style={{ marginTop: '16px' }}>
-							<strong style={{ display: 'block', marginBottom: '12px' }}>
-								{__('Preset Options', 'jankx')}
-							</strong>
+						<>
+							<SubHeading>{__('Preset options', 'jankx')}</SubHeading>
 							{currentPreset.options.map(renderPresetOption)}
-						</div>
+						</>
 					)}
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Image Settings', 'jankx')} initialOpen={true}>
-					<TextControl
+				<Panel title={__('Image', 'jankx')} defaultOpen>
+					<Text
 						label={__('Image URL', 'jankx')}
 						value={url || ''}
 						onChange={(value) => setAttributes({ url: value, id: undefined })}
 						placeholder={__('https://…', 'jankx')}
 					/>
-					<div style={{ marginBottom: '12px' }}>
+					<div>
 						{/* Media controls in Inspector: add/replace image and remove image */}
 						<MediaReplaceFlow
 							mediaId={id}
@@ -792,7 +759,7 @@ export default function edit({
 							name={!url ? __('Add image') : __('Replace')}
 						/>
 						{url && (
-							<Button isSecondary onClick={() => setAttributes({ url: undefined, id: undefined, alt: undefined, title: undefined })} style={{ marginLeft: '8px' }}>
+							<Button variant="secondary" onClick={() => setAttributes({ url: undefined, id: undefined, alt: undefined, title: undefined })}>
 								{__('Remove image')}
 							</Button>
 						)}
@@ -813,9 +780,9 @@ export default function edit({
 						placeholder={__('Add title…')}
 						help={__('Describe the role of this image on the page.')}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Link Settings', 'jankx')} initialOpen={true}>
+				<Panel title={__('Link', 'jankx')}>
 					<LinkControl
 						value={{ url: href || '', opensInNewTab }}
 						onChange={({ url: newURL = '', opensInNewTab: newTab }: any) => {
@@ -835,19 +802,19 @@ export default function edit({
 						showInitialSuggestions={true}
 					/>
 					{href && (
-						<div style={{ marginTop: '16px' }}>
-							<TextControl
-								label={__('Link Rel', 'jankx')}
+						<div>
+							<Text
+								label={__('Rel', 'jankx')}
 								value={rel || ''}
 								onChange={(value) => setAttributes({ rel: value })}
 								help={__('Add rel attribute for SEO and security (e.g. nofollow).', 'jankx')}
 							/>
 						</div>
 					)}
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Overlay Settings', 'jankx')} initialOpen={false}>
-					<ToggleControl
+				<Panel title={__('Overlay', 'jankx')}>
+					<Toggle
 						label={__('Show overlay on hover')}
 						checked={showOverlayOnHover}
 						onChange={(value) => setAttributes({ showOverlayOnHover: value })}
@@ -855,7 +822,7 @@ export default function edit({
 
 					{showOverlayOnHover && (
 						<>
-							<SelectControl
+							<Select
 								label={__('Animation')}
 								value={overlayAnimation}
 								options={[
@@ -868,8 +835,8 @@ export default function edit({
 								onChange={(value) => setAttributes({ overlayAnimation: value })}
 							/>
 
-							<RangeControl
-								label={__('Animation Duration (ms)')}
+							<Range
+								label={__('Animation duration (ms)')}
 								value={overlayAnimationDuration}
 								onChange={(value) => setAttributes({ overlayAnimationDuration: value })}
 								min={100}
@@ -877,8 +844,8 @@ export default function edit({
 								step={100}
 							/>
 
-							<RangeControl
-								label={__('Animation Delay (ms)')}
+							<Range
+								label={__('Animation delay (ms)')}
 								value={overlayAnimationDelay}
 								onChange={(value) => setAttributes({ overlayAnimationDelay: value })}
 								min={0}
@@ -886,8 +853,8 @@ export default function edit({
 								step={100}
 							/>
 
-							<SelectControl
-								label={__('Overlay Position')}
+							<Select
+								label={__('Overlay position')}
 								value={overlayPosition}
 								options={OVERLAY_POSITIONS.map(position => ({
 									label: position.label,
@@ -896,14 +863,15 @@ export default function edit({
 								onChange={(value) => setAttributes({ overlayPosition: value })}
 							/>
 
-							<ColorPicker
-								color={overlayBackground}
-								onChange={(value) => setAttributes({ overlayBackground: value })}
-								label={__('Overlay Background')}
+							<ColorField
+								label={__('Overlay background', 'jankx')}
+								value={overlayBackground}
+								enableAlpha
+								onChange={(value?: string) => setAttributes({ overlayBackground: value })}
 							/>
 
-							<RangeControl
-								label={__('Overlay Opacity')}
+							<Range
+								label={__('Overlay opacity')}
 								value={overlayOpacity}
 								onChange={(value) => setAttributes({ overlayOpacity: value })}
 								min={0}
@@ -912,11 +880,11 @@ export default function edit({
 							/>
 						</>
 					)}
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Hover Effects')} initialOpen={false}>
-					<SelectControl
-						label={__('Image Hover Effect')}
+				<Panel title={__('Hover effects', 'jankx')}>
+					<Select
+						label={__('Image hover effect')}
 						value={imageHoverEffect}
 						options={HOVER_EFFECTS.map(effect => ({
 							label: effect.label,
@@ -924,19 +892,19 @@ export default function edit({
 						}))}
 						onChange={(value) => setAttributes({ imageHoverEffect: value })}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Styling')} initialOpen={false}>
-					<RangeControl
-						label={__('Border Radius (px)')}
+				<Panel title={__('Styling', 'jankx')}>
+					<Range
+						label={__('Border radius (px)')}
 						value={parseInt(borderRadius) || 0}
 						onChange={(value) => setAttributes({ borderRadius: `${value}px` })}
 						min={0}
 						max={50}
 						step={1}
 					/>
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 		</>
 	);
 }

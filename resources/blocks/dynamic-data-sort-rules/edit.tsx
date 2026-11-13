@@ -1,16 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
-	InspectorControls,
 	BlockControls,
 } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	ToggleControl,
-	SelectControl,
-	TextControl,
-	Button,
-} from '@wordpress/components';
+import { Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import metadata from './block.json';
 import './editor.scss';
 
@@ -180,7 +177,7 @@ export default function Edit({
 }): JSX.Element {
 	const { enabled = false, displayLabel = 'Sắp xếp theo', rules = [] } = attributes;
 
-	const blockProps = useBlockProps();
+	const blockProps = useBlockProps({ className: useBlockUi() });
 
 	const orderByOptions = normalizeOrderByOptions(
 		window.jankxQueryOptions?.orderBy
@@ -224,7 +221,7 @@ export default function Edit({
 	};
 
 	const renderRulePanel = (rule: SortRule, index: number) => (
-		<PanelBody
+		<Panel
 			key={index}
 			title={__(
 				`Option ${index + 1}: ${describeRule(
@@ -236,15 +233,15 @@ export default function Edit({
 			)}
 			initialOpen={false}
 		>
-			<TextControl
-				label={__('Option Label', 'jankx')}
+			<Text
+				label={__('Option label', 'jankx')}
 				value={rule.label}
 				onChange={(value) => updateRule(index, { label: value })}
 				placeholder={__('e.g., Mới nhất, Giá tăng dần', 'jankx')}
 				help={__('Text displayed in the sort dropdown on the frontend', 'jankx')}
 			/>
-			<SelectControl
-				label={__('Order By', 'jankx')}
+			<Select
+				label={__('Order by', 'jankx')}
 				value={rule.orderBy}
 				options={orderByOptions}
 				onChange={(value) => {
@@ -261,7 +258,7 @@ export default function Edit({
 				}}
 				help={__('Sort posts by which criteria', 'jankx')}
 			/>
-			<SelectControl
+			<Select
 				label={__('Order', 'jankx')}
 				value={rule.order}
 				options={orderOptions}
@@ -271,7 +268,7 @@ export default function Edit({
 			/>
 			{isMetaOrderBy(rule.orderBy) ? (
 				<>
-					<TextControl
+					<Text
 						label={__('Meta Key', 'jankx')}
 						value={rule.metaKey}
 						onChange={(value) =>
@@ -284,8 +281,8 @@ export default function Edit({
 						placeholder={__('Example: price, views, rating', 'jankx')}
 					/>
 					{rule.orderBy === 'meta_value' ? (
-						<SelectControl
-							label={__('Meta Type', 'jankx')}
+						<Select
+							label={__('Meta type', 'jankx')}
 							value={rule.metaType}
 							options={metaTypeOptions}
 							onChange={(value) =>
@@ -299,13 +296,7 @@ export default function Edit({
 					) : null}
 				</>
 			) : null}
-			<div
-				style={{
-					display: 'flex',
-					gap: '8px',
-					marginTop: '12px',
-				}}
-			>
+			<div className="jankx-sort-rules__actions">
 				<Button
 					variant="tertiary"
 					disabled={index === 0}
@@ -328,7 +319,7 @@ export default function Edit({
 					text={__('Remove', 'jankx')}
 				/>
 			</div>
-		</PanelBody>
+		</Panel>
 	);
 
 	return (
@@ -350,12 +341,9 @@ export default function Edit({
 				/>
 			</BlockControls>
 
-			<InspectorControls>
-				<PanelBody
-					title={__('Sort Options', 'jankx')}
-					initialOpen={true}
-				>
-					<ToggleControl
+			<Inspector>
+				<Panel title={__('Sort options', 'jankx')} defaultOpen>
+					<Toggle
 						label={__('Enable custom sort options', 'jankx')}
 						help={__(
 							'When enabled these options will be rendered as a dropdown for users to choose how to sort.',
@@ -366,8 +354,8 @@ export default function Edit({
 					/>
 					{enabled ? (
 						<>
-							<TextControl
-								label={__('Display Label', 'jankx')}
+							<Text
+								label={__('Display label', 'jankx')}
 								value={displayLabel}
 								onChange={(value) => setAttributes({ displayLabel: value })}
 								help={__('Label shown next to the sort dropdown (e.g. Sắp xếp theo)', 'jankx')}
@@ -379,18 +367,18 @@ export default function Edit({
 								variant="secondary"
 								onClick={addRule}
 								label={__('Add sort option', 'jankx')}
-								text={__('Add Option', 'jankx')}
+								text={__('Add option', 'jankx')}
 							/>
 						</>
 					) : null}
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 
 			<div {...blockProps}>
 				{enabled ? (
-					<div className="jankx-dynamic-data-sort-dropdown-preview" style={{ padding: '10px 0', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
-						{displayLabel && <label style={{ fontSize: '14px', color: '#555' }}>{displayLabel}</label>}
-						<select style={{ padding: '6px 30px 6px 12px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '14px', appearance: 'none', background: '#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23333\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M6 9l6 6 6-6\'/%3E%3C/svg%3E") no-repeat right 8px center' }}>
+					<div className="jankx-dynamic-data-sort-dropdown-preview">
+						{displayLabel && <label>{displayLabel}</label>}
+						<select className="jankx-dynamic-data-sort-dropdown-preview__select">
 							{normalizedRules.length > 0 ? (
 								normalizedRules.map((rule, index) => (
 									<option key={index} value={index}>
@@ -403,7 +391,7 @@ export default function Edit({
 						</select>
 					</div>
 				) : (
-					<div style={{ padding: '20px', textAlign: 'center', border: '1px dashed #ccc', color: '#888' }}>
+					<div className="jankx-dynamic-data-sort-dropdown-preview__disabled">
 						{__('Sort dropdown is disabled. Enable in block settings to configure options.', 'jankx')}
 					</div>
 				)}

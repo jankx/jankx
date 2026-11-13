@@ -1,15 +1,12 @@
 import React from 'react';
 import { __ } from '@wordpress/i18n';
-import { 
-    useBlockProps, 
-    InspectorControls 
+import {
+    useBlockProps,
 } from '@wordpress/block-editor';
-import { 
-    PanelBody, 
-    ToggleControl, 
-    TextControl, 
-    RangeControl 
-} from '@wordpress/components';
+import Inspector from '../../../shared/ui/Inspector';
+import Panel from '../../../shared/ui/Panel';
+import { Range, Text, Toggle } from '../../../shared/ui/controls';
+import useBlockUi from '../../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import { UserMenuAttributes } from './types';
 import './editor.scss';
@@ -34,7 +31,7 @@ const Edit: React.FC<{
 
     const isLoggedIn = !!currentUser?.id;
     const blockProps = useBlockProps({
-        className: `jankx-user-menu ${isLoggedIn ? 'logged-in' : 'logged-out'}`
+        className: `jankx-user-menu ${isLoggedIn ? 'logged-in' : 'logged-out'} ${useBlockUi()}`.trim()
     });
 
     const displayName = currentUser?.name || __('User', 'jankx');
@@ -42,39 +39,39 @@ const Edit: React.FC<{
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Cài đặt nút Đăng nhập / Đăng ký', 'jankx')}>
-                    <ToggleControl
-                        label={__('Hiển thị Đăng nhập', 'jankx')}
+            <Inspector>
+                <Panel title={__('Login', 'jankx')} defaultOpen>
+                    <Toggle
+                        label={__('Show login', 'jankx')}
                         checked={showLogin}
                         onChange={(value: boolean) => setAttributes({ showLogin: value })}
                     />
-                    <ToggleControl
-                        label={__('Hiển thị Đăng ký', 'jankx')}
+                    <Toggle
+                        label={__('Show register', 'jankx')}
                         checked={showRegister}
                         onChange={(value: boolean) => setAttributes({ showRegister: value })}
                     />
-                </PanelBody>
-                <PanelBody title={__('Cài đặt Menu', 'jankx')}>
-                    <ToggleControl
-                        label={__('Hiển thị tên người dùng', 'jankx')}
+                </Panel>
+                <Panel title={__('Menu', 'jankx')}>
+                    <Toggle
+                        label={__('Show user name', 'jankx')}
                         checked={showUserName}
                         onChange={(value: boolean) => setAttributes({ showUserName: value })}
                     />
-                    <TextControl
-                        label={__('Lời chào', 'jankx')}
+                    <Text
+                        label={__('Greeting', 'jankx')}
                         value={greetingText}
                         onChange={(value: string) => setAttributes({ greetingText: value })}
                     />
-                    <RangeControl
-                        label={__('Kích thước Avatar', 'jankx')}
+                    <Range
+                        label={__('Avatar size', 'jankx')}
                         value={avatarSize}
                         onChange={(value: number) => setAttributes({ avatarSize: value })}
                         min={20}
                         max={100}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             {isLoggedIn ? (
                 <div {...blockProps}>
@@ -85,8 +82,8 @@ const Edit: React.FC<{
                                 <span className="user-name">{displayName}</span>
                             </span>
                         )}
-                        <div 
-                            className="user-avatar" 
+                        <div
+                            className="user-avatar"
                             style={{ width: avatarSize, height: avatarSize }}
                         >
                             {avatarUrl ? (
@@ -101,12 +98,12 @@ const Edit: React.FC<{
                 <div {...blockProps}>
                     {showLogin && (
                         <a href="#" className="login-link" onClick={(e) => e.preventDefault()}>
-                            {__('Đăng nhập', 'jankx')}
+                            {__('Login', 'jankx')}
                         </a>
                     )}
                     {showRegister && (
                         <a href="#" className="register-button" onClick={(e) => e.preventDefault()}>
-                            {__('Đăng ký', 'jankx')}
+                            {__('Register', 'jankx')}
                         </a>
                     )}
                 </div>

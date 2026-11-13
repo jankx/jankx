@@ -63,7 +63,9 @@ jest.mock('@wordpress/block-editor', () => ({
     BlockEdit: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     ExternalLink: () => <span>External</span>,
     SelectControl: ({ label, value, options, onChange }: any) => (
         <label>
@@ -108,6 +110,7 @@ jest.mock('@wordpress/components', () => ({
     __experimentalToolsPanel: ({ children }: any) => <div data-testid="tools-panel">{children}</div>,
     __experimentalToolsPanelItem: ({ children }: any) => <div data-testid="tools-panel-item">{children}</div>,
 }));
+});
 
 describe('AdvancedButton Edit', () => {
     const defaultAttributes = {

@@ -1,8 +1,13 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, PanelColorSettings } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, TextControl, ToggleControl, CheckboxControl } from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
 import { useMemo } from '@wordpress/element';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Checkbox, Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 
 interface PostTermsAttributes {
     postTypes: string[];
@@ -42,7 +47,7 @@ export default function Edit({ attributes, setAttributes, context }: EditProps) 
     const blockGap = style?.spacing?.blockGap;
 
     const blockProps = useBlockProps({
-        className: `display-style-${displayStyle} layout-${layout}`,
+        className: `display-style-${displayStyle} layout-${layout} ${useBlockUi()}`.trim(),
         style: {
             gap: blockGap,
         }
@@ -109,13 +114,13 @@ export default function Edit({ attributes, setAttributes, context }: EditProps) 
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Post Types Filter', 'jankx')}>
-                    <p style={{ marginBottom: '10px', fontSize: '12px', color: '#666' }}>
-                        {__('Chỉnh bộ lọc này để giới hạn danh sách Taxonomy bên dưới.', 'jankx')}
-                    </p>
+            <Inspector>
+                <Panel title={__('Post types', 'jankx')} defaultOpen>
+                    <Hint>
+                        {__('Narrow the taxonomy list below by choosing post types.', 'jankx')}
+                    </Hint>
                     {postTypeOptions.map((option: any) => (
-                        <CheckboxControl
+                        <Checkbox
                             key={option.value}
                             label={option.label}
                             checked={postTypes.includes(option.value)}
@@ -127,16 +132,17 @@ export default function Edit({ attributes, setAttributes, context }: EditProps) 
                             }}
                         />
                     ))}
-                </PanelBody>
-                <PanelBody title={__('Display Settings', 'jankx')}>
-                    <SelectControl
+                </Panel>
+
+                <Panel title={__('Display', 'jankx')}>
+                    <Select
                         label={__('Taxonomy', 'jankx')}
                         value={taxonomy}
                         options={taxonomyOptions}
                         onChange={(value) => setAttributes({ taxonomy: value })}
                     />
-                    <SelectControl
-                        label={__('Display Style', 'jankx')}
+                    <Select
+                        label={__('Style', 'jankx')}
                         value={displayStyle}
                         options={[
                             { label: __('Default (WordPress)', 'jankx'), value: 'default' },
@@ -145,13 +151,13 @@ export default function Edit({ attributes, setAttributes, context }: EditProps) 
                         onChange={(value) => setAttributes({ displayStyle: value as any })}
                     />
                     {layout === 'inline' && (
-                        <TextControl
+                        <Text
                             label={__('Separator', 'jankx')}
                             value={separator}
                             onChange={(value) => setAttributes({ separator: value })}
                         />
                     )}
-                    <SelectControl
+                    <Select
                         label={__('Layout', 'jankx')}
                         value={layout}
                         options={[
@@ -160,29 +166,26 @@ export default function Edit({ attributes, setAttributes, context }: EditProps) 
                         ]}
                         onChange={(value) => setAttributes({ layout: value as any })}
                     />
-                    <ToggleControl
-                        label={__('Link to Term', 'jankx')}
+                    <Toggle
+                        label={__('Link terms', 'jankx')}
                         checked={linkToTerm}
                         onChange={(value) => setAttributes({ linkToTerm: value })}
                     />
-                </PanelBody>
-                <PanelColorSettings
-                    title={__('Term Colors', 'jankx')}
-                    initialOpen={false}
-                    colorSettings={[
-                        {
-                            value: termTextColor || '',
-                            onChange: (value) => setAttributes({ termTextColor: value || undefined }),
-                            label: __('Term Text Color', 'jankx'),
-                        },
-                        {
-                            value: termBackgroundColor || '',
-                            onChange: (value) => setAttributes({ termBackgroundColor: value || undefined }),
-                            label: __('Term Background Color', 'jankx'),
-                        },
-                    ]}
-                />
-            </InspectorControls>
+                </Panel>
+
+                <Panel title={__('Colors', 'jankx')}>
+                    <ColorField
+                        label={__('Text color', 'jankx')}
+                        value={termTextColor}
+                        onChange={(value?: string) => setAttributes({ termTextColor: value || undefined })}
+                    />
+                    <ColorField
+                        label={__('Background', 'jankx')}
+                        value={termBackgroundColor}
+                        onChange={(value?: string) => setAttributes({ termBackgroundColor: value || undefined })}
+                    />
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 {displayTerms.map((term: any, index: number) => (

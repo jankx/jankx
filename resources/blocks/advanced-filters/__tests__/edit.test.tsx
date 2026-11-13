@@ -69,7 +69,9 @@ jest.mock('@wordpress/data', () => ({
     ),
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     ToggleControl: ({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (value: boolean) => void; disabled?: boolean }) => (
         <label>
@@ -112,6 +114,7 @@ jest.mock('@wordpress/components', () => ({
     ),
     Spinner: () => <div data-testid="spinner">Loading...</div>,
 }));
+});
 
 jest.mock('@wordpress/api-fetch', () => ({
     __esModule: true,
@@ -276,7 +279,7 @@ describe('AdvancedFilters Edit', () => {
         mockPageBlocks = [layoutBlock];
         render(<Edit {...defaultProps} />);
 
-        const select = screen.getByTestId('select-target-block(s)') as HTMLSelectElement;
+        const select = screen.getByTestId('select-target-block') as HTMLSelectElement;
         const values = Array.from(select.options).map((option) => option.value);
         expect(values).toEqual(['', 'layout-1']);
     });
@@ -286,7 +289,7 @@ describe('AdvancedFilters Edit', () => {
 
         expect(
             screen.getByText(
-                /No Dynamic Data Layout blocks found in this page/i
+                /No Dynamic Data Layout blocks found on this page/i
             )
         ).toBeInTheDocument();
     });
@@ -296,7 +299,7 @@ describe('AdvancedFilters Edit', () => {
         const setAttributes = jest.fn();
         render(<Edit {...defaultProps} setAttributes={setAttributes} />);
 
-        const select = screen.getByTestId('select-target-block(s)') as HTMLSelectElement;
+        const select = screen.getByTestId('select-target-block') as HTMLSelectElement;
         fireEvent.change(select, { target: { value: 'layout-1' } });
 
         expect(setAttributes).toHaveBeenCalledWith({ targetBlockIds: ['layout-1'] });
@@ -311,7 +314,7 @@ describe('AdvancedFilters Edit', () => {
         };
         render(<Edit {...props} setAttributes={setAttributes} />);
 
-        const select = screen.getByTestId('select-target-block(s)') as HTMLSelectElement;
+        const select = screen.getByTestId('select-target-block') as HTMLSelectElement;
         fireEvent.change(select, { target: { value: '' } });
 
         expect(setAttributes).toHaveBeenCalledWith({ targetBlockIds: [] });

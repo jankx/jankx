@@ -3,11 +3,12 @@ import { __ } from '@wordpress/i18n';
 import React from 'react';
 import {
     useBlockProps,
-    InspectorControls,
     BlockControls,
     AlignmentToolbar
 } from '@wordpress/block-editor';
-import { PanelBody } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { starFilled } from '@wordpress/icons';
 
 import IconPicker from '../../shared/components/IconPicker';
@@ -65,7 +66,7 @@ const Edit = ({ attributes, setAttributes }: EditProps): JSX.Element => {
     } = attributes;
 
     const blockProps = useBlockProps({
-        className: `jankx-icon-picker-block jankx-icon-picker-block--${iconAlignment} ${customClassName || ''}`.trim()
+        className: `jankx-icon-picker-block jankx-icon-picker-block--${iconAlignment} ${customClassName || ''} ${useBlockUi()}`.trim()
     });
 
     const handleIconChange = (icon: { name: string; category?: string; iconSet?: string }): void => {
@@ -187,12 +188,8 @@ const Edit = ({ attributes, setAttributes }: EditProps): JSX.Element => {
                 />
             </BlockControls>
 
-            <InspectorControls>
-                <PanelBody
-                    title={__('Icon Selection', 'jankx')}
-                    icon={starFilled}
-                    initialOpen={true}
-                >
+            <Inspector>
+                <Panel title={__('Icon', 'jankx')} icon={starFilled} defaultOpen>
                     <IconPicker
                         value={iconName ? { name: iconName, category: iconCategory, iconSet: iconSet } : null}
                         onChange={handleIconChange}
@@ -201,7 +198,7 @@ const Edit = ({ attributes, setAttributes }: EditProps): JSX.Element => {
                         onIconTypeChange={(value: string) => handleIconTypeChange(value as IconType)}
                         onCategoryChange={handleIconCategoryChange}
                     />
-                </PanelBody>
+                </Panel>
 
                 <IconSettings
                     iconSize={iconSize}
@@ -232,7 +229,7 @@ const Edit = ({ attributes, setAttributes }: EditProps): JSX.Element => {
                     onLinkTargetChange={(value: IconPickerAttributes['linkTarget']) => setAttributes({ linkTarget: value })}
                     onLinkRelChange={(value: string) => setAttributes({ linkRel: value })}
                 />
-            </InspectorControls>
+            </Inspector>
 
             <div {...blockProps}>
                 <div
@@ -268,7 +265,7 @@ const Save = ({ attributes }: { attributes: IconPickerAttributes }): JSX.Element
     } = attributes;
 
     const blockProps = useBlockProps.save({
-        className: `jankx-icon-picker-block jankx-icon-picker-block--${iconAlignment} ${customClassName || ''}`.trim()
+        className: `jankx-icon-picker-block jankx-icon-picker-block--${iconAlignment} ${customClassName || ''} ${useBlockUi()}`.trim()
     });
 
     const renderIcon = (): JSX.Element | null => {

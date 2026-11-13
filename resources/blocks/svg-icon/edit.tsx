@@ -16,25 +16,24 @@ import {
 	MenuItem,
 	NavigableMenu,
 	Popover,
-	TextControl,
-	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
-	__experimentalToolsPanel as ToolsPanel, // eslint-disable-line
-	__experimentalToolsPanelItem as ToolsPanelItem, // eslint-disable-line
 	__experimentalParseQuantityAndUnitFromRawValue as parseQuantityAndUnitFromRawValue, // eslint-disable-line
 } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Text, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import {
 	BlockControls,
 	ContrastChecker,
-	InspectorControls,
 	JustifyToolbar,
 	MediaUpload,
 	useBlockProps,
 	withColors,
 	useBlockEditingMode,
-	__experimentalColorGradientSettingsDropdown as ColorGradientSettingsDropdown, // eslint-disable-line
-	__experimentalUseMultipleOriginColorsAndGradients as useMultipleOriginColorsAndGradients, // eslint-disable-line
 	__experimentalUseGradient as useGradient, // eslint-disable-line
 	__experimentalLinkControl as LinkControl, // eslint-disable-line
 	__experimentalGetBorderClassesAndStyles as getBorderClassesAndStyles, // eslint-disable-line
@@ -69,7 +68,6 @@ import {
 } from './utils';
 import { bolt as defaultIcon } from './icons/bolt';
 import getIcons from './icons';
-import { useToolsPanelDropdownMenuProps } from './utils/hooks';
 
 const NEW_TAB_REL = 'noreferrer noopener';
 
@@ -469,7 +467,7 @@ export function Edit( props ) {
 							text={ __( 'Label', 'icon-block' ) }
 						>
 							{ () => (
-								<TextControl
+								<Text
 									className="wp-block-outermost-icon-block__toolbar_content"
 									label={ __( 'Label', 'icon-block' ) }
 									value={ label || '' }
@@ -523,30 +521,12 @@ export function Edit( props ) {
 		},
 	];
 
-	const colorGradientSettings = useMultipleOriginColorsAndGradients();
-	const dropdownMenuProps = useToolsPanelDropdownMenuProps();
-
-	// In WordPress <=6.2 this will return null, so default to true in those cases.
-	const hasColorsOrGradients =
-		colorGradientSettings?.hasColorsOrGradients ?? true;
-
 	const inspectorControls = ( icon || iconName ) && (
 		<>
-			<InspectorControls group="settings">
-				<ToolsPanel
-					label={ __( 'Settings' ) }
-					resetAll={ resetAll }
-					dropdownMenuProps={ dropdownMenuProps }
-				>
-					<ToolsPanelItem
-						label={ __( 'Label', 'icon-block' ) }
-						isShownByDefault
-						hasValue={ () => !! label }
-						onDeselect={ () =>
-							setAttributes( { label: undefined } )
-						}
-					>
-						<TextControl
+			<Inspector group="settings">
+				<Panel title={__('Settings', 'jankx')} defaultOpen>
+					
+						<Text
 							label={ __( 'Label', 'icon-block' ) }
 							help={ __(
 								'Briefly describe the icon to help screen reader users.',
@@ -558,15 +538,8 @@ export function Edit( props ) {
 							}
 							__nextHasNoMarginBottom
 						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						label={ __( 'Width', 'icon-block' ) }
-						isShownByDefault
-						hasValue={ () => !! width }
-						onDeselect={ () =>
-							setAttributes( { width: undefined } )
-						}
-					>
+					
+					
 						<DimensionControl
 							label={ __( 'Width', 'icon-block' ) }
 							value={ width }
@@ -574,15 +547,8 @@ export function Edit( props ) {
 								setAttributes( { width: value } )
 							}
 						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						label={ __( 'Height', 'icon-block' ) }
-						isShownByDefault={ false }
-						hasValue={ () => !! height }
-						onDeselect={ () =>
-							setAttributes( { height: undefined } )
-						}
-					>
+					
+					
 						<DimensionControl
 							label={ __( 'Height', 'icon-block' ) }
 							value={ height }
@@ -591,15 +557,8 @@ export function Edit( props ) {
 							}
 							units={ [ 'px', 'em', 'rem', 'vh', 'vw' ] }
 						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						label={ __( 'Rotation', 'icon-block' ) }
-						isShownByDefault={ false }
-						hasValue={ () => !! rotate }
-						onDeselect={ () =>
-							setAttributes( { rotate: undefined } )
-						}
-					>
+					
+					
 						<DimensionControl
 							label={ __( 'Rotation', 'icon-block' ) }
 							value={ `${ rotate }deg` }
@@ -612,65 +571,42 @@ export function Edit( props ) {
 							}
 							units={ [ 'deg' ] }
 						/>
-					</ToolsPanelItem>
-				</ToolsPanel>
-			</InspectorControls>
-			{ hasColorsOrGradients && (
-				<InspectorControls group="color">
-					{ colorSettings.map(
-						( {
-							colorLabel,
-							colorValue,
-							colorGradientValue,
-							onChange,
-							onGradientChange,
-							resetAllFilter,
-						} ) => (
-							<ColorGradientSettingsDropdown
-								key={ `icon-block-color-${ colorLabel }` }
-								__experimentalIsRenderedInSidebar
-								settings={ [
-									{
-										label: colorLabel,
-										colorValue,
-										gradientValue: colorGradientValue,
-										onColorChange: onChange,
-										onGradientChange,
-										isShownByDefault: true,
-										resetAllFilter,
-										enableAlpha: true,
-									},
-								] }
-								panelId={ clientId }
-								{ ...colorGradientSettings }
-							/>
-						)
-					) }
+					
+				</Panel>
+			</Inspector>
+			<Inspector group="color">
+				{ colorSettings.map(
+					( { colorLabel, colorValue, onChange } ) => (
+						<ColorField
+							key={ `icon-block-color-${ colorLabel }` }
+							label={ colorLabel }
+							value={ colorValue }
+							enableAlpha
+							onChange={ onChange }
+						/>
+					)
+				) }
 					{ ( iconColor.color || iconColorValue ) && (
 						<>
-							<p className="outermost-icon-block__color-settings__help">
-								{ __(
-									'Any color or fill values in the SVG icon itself will take precedent over the chosen color.',
-									'icon-block'
-								) }
-							</p>
-							<ToggleControl
-								className="outermost-icon-block__color-settings__apply-fill"
-								checked={ ! hasNoIconFill }
-								label={ __(
-									'Apply icon color to fill',
-									'icon-block'
-								) }
-								help={ __(
-									'Set the SVG fill value to the chosen icon color. Disable as needed.',
-									'icon-block'
-								) }
-								onChange={ () =>
-									setAttributes( {
-										hasNoIconFill: ! hasNoIconFill,
-									} )
-								}
-							/>
+					<Hint>
+						{ __(
+							'Any color or fill values in the SVG icon itself take precedence over the chosen color.',
+							'icon-block'
+						) }
+					</Hint>
+					<Toggle
+						label={ __( 'Apply icon color to fill', 'icon-block' ) }
+						checked={ ! hasNoIconFill }
+						help={ __(
+							'Set the SVG fill value to the chosen icon color. Disable as needed.',
+							'icon-block'
+						) }
+						onChange={ () =>
+							setAttributes( {
+								hasNoIconFill: ! hasNoIconFill,
+							} )
+						}
+					/>
 						</>
 					) }
 					<ContrastChecker
@@ -680,10 +616,10 @@ export function Edit( props ) {
 						} }
 						isLargeText={ false }
 					/>
-				</InspectorControls>
+				</Inspector>
 			) }
-			<InspectorControls group="advanced">
-				<TextControl
+			<Inspector group="advanced">
+				<Text
 					label={ __( 'Link rel', 'icon-block' ) }
 					value={ linkRel || '' }
 					onChange={ ( value ) =>
@@ -691,7 +627,7 @@ export function Edit( props ) {
 					}
 					__nextHasNoMarginBottom
 				/>
-				<TextControl
+				<Text
 					label={ __( 'Title attribute', 'icon-block' ) }
 					className="outermost-icon-block__title-control"
 					value={ title || '' }
@@ -712,11 +648,11 @@ export function Edit( props ) {
 					}
 					__nextHasNoMarginBottom
 				/>
-			</InspectorControls>
+			</Inspector>
 		</>
 	);
 
-	const blockProps = useBlockProps();
+	const blockProps = useBlockProps( { className: useBlockUi() } );
 	const borderProps = getBorderClassesAndStyles( attributes );
 	const themeIconBackgroundColor =
 		iconBackgroundColor?.slug || attributes.iconBackgroundColor;

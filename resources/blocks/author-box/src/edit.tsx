@@ -1,12 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	ToggleControl,
-	RangeControl,
-	SelectControl,
-	Spinner
-} from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
+import Inspector from '../../../shared/ui/Inspector';
+import Panel from '../../../shared/ui/Panel';
+import { Range, Select, Toggle } from '../../../shared/ui/controls';
+import useBlockUi from '../../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import type { AuthorBoxEditProps } from './types';
 import './editor.scss';
@@ -24,7 +21,7 @@ export default function Edit({ attributes, setAttributes }: AuthorBoxEditProps):
 	} = attributes;
 
 	const blockProps = useBlockProps({
-		className: `wp-block-jankx-author-box layout-${layout}`
+		className: `wp-block-jankx-author-box layout-${layout} ${useBlockUi()}`.trim()
 	});
 
 	// Get current post author or current user
@@ -66,41 +63,41 @@ export default function Edit({ attributes, setAttributes }: AuthorBoxEditProps):
 	if (!author) {
 		return (
 			<div {...blockProps}>
-				<InspectorControls>
-					<PanelBody title={__('Author Box Settings', 'jankx')} initialOpen={true}>
-						<SelectControl
+				<Inspector>
+					<Panel title={__('Layout', 'jankx')} defaultOpen>
+						<Select
 							label={__('Layout', 'jankx')}
 							value={layout}
 							options={layoutOptions}
 							onChange={(value: string) => setAttributes({ layout: value as AuthorBoxEditProps['attributes']['layout'] })}
 						/>
-					</PanelBody>
-				</InspectorControls>
-				<p>{__('Loading author data...', 'jankx')}</p>
+					</Panel>
+				</Inspector>
+				<p className="jankx-hint">{__('Loading author…', 'jankx')}</p>
 			</div>
 		);
 	}
 
 	return (
 		<div {...blockProps}>
-			<InspectorControls>
-				<PanelBody title={__('Author Box Settings', 'jankx')} initialOpen={true}>
-					<SelectControl
+			<Inspector>
+				<Panel title={__('Layout', 'jankx')} defaultOpen>
+					<Select
 						label={__('Layout', 'jankx')}
 						value={layout}
 						options={layoutOptions}
 						onChange={(value: string) => setAttributes({ layout: value as AuthorBoxEditProps['attributes']['layout'] })}
 					/>
 
-					<ToggleControl
-						label={__('Show Avatar', 'jankx')}
+					<Toggle
+						label={__('Show avatar', 'jankx')}
 						checked={showAvatar}
 						onChange={(value: boolean) => setAttributes({ showAvatar: value })}
 					/>
 
 					{showAvatar && (
-						<RangeControl
-							label={__('Avatar Size (px)', 'jankx')}
+						<Range
+							label={__('Avatar size (px)', 'jankx')}
 							value={avatarSize}
 							onChange={(value: number) => setAttributes({ avatarSize: value })}
 							min={40}
@@ -109,27 +106,27 @@ export default function Edit({ attributes, setAttributes }: AuthorBoxEditProps):
 						/>
 					)}
 
-					<ToggleControl
-						label={__('Show Bio', 'jankx')}
+					<Toggle
+						label={__('Show bio', 'jankx')}
 						checked={showBio}
 						onChange={(value: boolean) => setAttributes({ showBio: value })}
 					/>
 
-					<ToggleControl
-						label={__('Show Social Links', 'jankx')}
+					<Toggle
+						label={__('Show social links', 'jankx')}
 						checked={showSocial}
 						onChange={(value: boolean) => setAttributes({ showSocial: value })}
 					/>
 
-					<ToggleControl
-						label={__('Show Recent Posts', 'jankx')}
+					<Toggle
+						label={__('Show recent posts', 'jankx')}
 						checked={showPosts}
 						onChange={(value: boolean) => setAttributes({ showPosts: value })}
 					/>
 
 					{showPosts && (
-						<RangeControl
-							label={__('Number of Posts', 'jankx')}
+						<Range
+							label={__('Number of posts', 'jankx')}
 							value={postsCount}
 							onChange={(value: number) => setAttributes({ postsCount: value })}
 							min={1}
@@ -137,8 +134,8 @@ export default function Edit({ attributes, setAttributes }: AuthorBoxEditProps):
 							step={1}
 						/>
 					)}
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 
 			{showAvatar && (
 				<div className="author-avatar">

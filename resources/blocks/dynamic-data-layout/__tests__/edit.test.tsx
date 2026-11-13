@@ -93,7 +93,9 @@ jest.mock('@wordpress/data', () => ({
     })),
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ title, children, initialOpen, onToggle }: any) => (
         <div data-testid={`panel-${title}`}>
             <button onClick={() => onToggle && onToggle(true)}>{title}</button>
@@ -156,6 +158,7 @@ jest.mock('@wordpress/components', () => ({
     Button: ({ children, onClick }: any) => <button onClick={onClick}>{children}</button>,
     Spinner: () => <div>Loading...</div>,
 }));
+});
 
 // Mock shared components
 jest.mock('../../../shared/components', () => ({
@@ -260,7 +263,7 @@ describe('DynamicDataLayout Edit', () => {
         });
 
         expect(screen.getByText('Query Parameters')).toBeInTheDocument();
-        expect(screen.getByText('🔧 Advanced Query Parameters')).toBeInTheDocument();
+        expect(screen.getByText('Advanced query parameters')).toBeInTheDocument();
         expect(screen.getByText('🔍 Keyword Search')).toBeInTheDocument();
         expect(screen.getByText('⚙️ Meta Query Filters')).toBeInTheDocument();
     });

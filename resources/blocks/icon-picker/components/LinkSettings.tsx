@@ -1,15 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import {
-    PanelBody,
-    TextControl,
-    SelectControl,
-    ToggleControl,
-    Button
-} from '@wordpress/components';
-import {
     link,
     external
 } from '@wordpress/icons';
+import Panel from '../../../shared/ui/Panel';
+import { Select, Text } from '../../../shared/ui/controls';
 
 interface LinkSettingsProps {
     linkUrl: string;
@@ -50,20 +45,16 @@ const LinkSettings = ({
     };
 
     return (
-        <PanelBody
-            title={__('Link Settings', 'jankx')}
-            icon={getLinkIcon()}
-            initialOpen={false}
-        >
-            <TextControl
+        <Panel title={__('Link', 'jankx')} icon={getLinkIcon()}>
+            <Text
                 label={__('URL', 'jankx')}
                 value={linkUrl}
                 onChange={handleLinkChange}
                 placeholder="https://example.com"
-                help={__('Nhập URL để tạo link cho icon', 'jankx')}
+                help={__('Add a URL to turn the icon into a link.', 'jankx')}
             />
 
-            <SelectControl
+            <Select
                 label={__('Open in', 'jankx')}
                 value={linkTarget}
                 options={[
@@ -75,18 +66,18 @@ const LinkSettings = ({
                 onChange={handleLinkTargetChange}
             />
 
-            <TextControl
-                label={__('Link Rel', 'jankx')}
+            <Text
+                label={__('Rel', 'jankx')}
                 value={linkRel}
                 onChange={handleLinkRelChange}
                 placeholder="nofollow noreferrer"
-                help={__('Thêm rel attributes cho link (tùy chọn)', 'jankx')}
+                help={__('Optional rel attribute for the link.', 'jankx')}
             />
 
             {hasLink && (
                 <div className="jankx-link-settings__preview">
                     <p className="jankx-link-settings__preview-text">
-                        {__('Preview:', 'jankx')}
+                        {__('Preview', 'jankx')}
                     </p>
                     <a
                         href={linkUrl}
@@ -98,7 +89,7 @@ const LinkSettings = ({
                     </a>
                 </div>
             )}
-        </PanelBody>
+        </Panel>
     );
 };
 

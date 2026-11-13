@@ -1,18 +1,15 @@
 import { registerBlockType, createBlock } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import {
-    InspectorControls,
     InnerBlocks,
     useBlockProps,
 } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    TextControl,
-    ToggleControl,
-    Spinner,
-    Placeholder,
-} from '@wordpress/components';
+import { Spinner, Placeholder } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint, SubHeading } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import { useSelect, dispatch, select } from '@wordpress/data';
 import ServerSideRender from '@wordpress/server-side-render';
@@ -260,7 +257,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
 
     const blockProps = useBlockProps({
-        className: `jankx-advanced-filter jankx-advanced-filter--layout-${resolvedLayout} jankx-advanced-filter--width-${width || 'full'}`,
+        className: `jankx-advanced-filter jankx-advanced-filter--layout-${resolvedLayout} jankx-advanced-filter--width-${width || 'full'} ${useBlockUi()}`.trim(),
     });
 
     // Fetch taxonomies theo post type từ parent
@@ -353,17 +350,17 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Filter', 'jankx')} initialOpen={true}>
-                    <p style={{ marginBottom: '8px', fontSize: '12px', color: '#555' }}>
-                        {__('Post type kế thừa từ Advanced Filters:', 'jankx')} <strong>{resolvedTargetPostType}</strong>
-                    </p>
+            <Inspector>
+                <Panel title={__('Filter', 'jankx')} defaultOpen>
+                    <Hint>
+                        {__('Post type', 'jankx')}: <strong>{resolvedTargetPostType}</strong>
+                    </Hint>
                     {isSmartTabChild && (
-                        <p style={{ marginBottom: '8px', fontSize: '12px', color: '#555' }}>
-                            {__('Chọn block layout cần filter ở Tab Settings → Target Blocks.', 'jankx')}
-                        </p>
+                        <Hint>
+                            {__('Choose the layout block to filter in the tab panel → Target blocks.', 'jankx')}
+                        </Hint>
                     )}
-                    <SelectControl
+                    <Select
                         label={__('Filter Type', 'jankx')}
                         value={filterType}
                         options={[
@@ -378,30 +375,30 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         onChange={(value) => setAttributes({ filterType: value as FilterAttributes['filterType'] })}
                     />
 
-                    <TextControl
+                    <Text
                         label={__('Label (Optional)', 'jankx')}
                         value={label || ''}
                         onChange={(value) => setAttributes({ label: value })}
                         placeholder={__('Custom label for this filter', 'jankx')}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Enabled', 'jankx')}
                         checked={enabled !== false}
                         onChange={(value) => setAttributes({ enabled: value })}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Hide Label', 'jankx')}
                         checked={!resolvedShowLabels}
                         onChange={(value) => setAttributes({ showLabels: !value })}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Filter Settings', 'jankx')} initialOpen={true}>
+                <Panel title={__('Filter settings', 'jankx')}>
                     {filterType === 'taxonomy' && (
                         <>
-                            <SelectControl
+                            <Select
                                 label={__('Taxonomy', 'jankx')}
                                 value={taxonomy || ''}
                                 options={[
@@ -416,7 +413,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             />
 
                             {isSmartTabChild && taxonomy && (
-                                <SelectControl
+                                <Select
                                     label={__('Select Term', 'jankx')}
                                     value={filterValue || 'all'}
                                     options={[
@@ -431,7 +428,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             )}
 
-                            <SelectControl
+                            <Select
                                 label={__('Display Style', 'jankx')}
                                 value={normalizedDisplayStyle}
                                 options={[
@@ -444,7 +441,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             />
 
                             {normalizedDisplayStyle === 'checkboxes' && (
-                                <SelectControl
+                                <Select
                                     label={__('Listing Type', 'jankx')}
                                     value={listingType || 'ul'}
                                     options={[
@@ -456,46 +453,44 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             )}
 
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Post Counts', 'jankx')}
                                 checked={resolvedShowCount}
                                 onChange={(value) => setAttributes({ showCount: value })}
                             />
 
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Empty Terms', 'jankx')}
                                 checked={resolvedShowEmptyTerms}
                                 onChange={(value) => setAttributes({ showEmptyTerms: value })}
                             />
 
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Only Top Level Terms', 'jankx')}
                                 checked={resolvedShowOnlyTopLevel}
                                 onChange={(value) => setAttributes({ showOnlyTopLevel: value })}
                             />
 
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Hierarchy', 'jankx')}
                                 checked={resolvedShowHierarchy}
                                 onChange={(value) => setAttributes({ showHierarchy: value })}
                             />
 
-                            <ToggleControl
+                            <Toggle
                                 label={__('Multiple Selection', 'jankx')}
                                 checked={resolvedMultiple}
                                 onChange={(value) => setAttributes({ multipleSelection: value })}
                             />
 
                             <div style={{ marginTop: '10px' }}>
-                                <strong style={{ display: 'block', marginBottom: '6px' }}>
-                                    {__('Preview terms', 'jankx')}
-                                </strong>
+                                <SubHeading>{__('Preview terms', 'jankx')}</SubHeading>
                                 {loadingTerms ? (
                                     <Spinner />
                                 ) : terms.length === 0 ? (
                                     <Placeholder>{__('No terms found', 'jankx')}</Placeholder>
                                 ) : (
-                                    <ul style={{ maxHeight: '120px', overflow: 'auto', paddingLeft: '16px' }}>
+                                    <ul className="jankx-inline-list">
                                         {terms.map((term: any) => (
                                             <li key={term.id}>
                                                 {term.name} {term.count !== undefined ? `(${term.count})` : ''}
@@ -509,14 +504,14 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {filterType === 'meta' && (
                         <>
-                            <TextControl
+                            <Text
                                 label={__('Meta Key', 'jankx')}
                                 value={metaKey || ''}
                                 onChange={(value) => setAttributes({ metaKey: value })}
                                 placeholder={__('e.g., _price, custom_field', 'jankx')}
                             />
 
-                            <SelectControl
+                            <Select
                                 label={__('Input Type', 'jankx')}
                                 value={inputType || 'text'}
                                 options={[
@@ -531,13 +526,13 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                             {inputType === 'range' && (
                                 <>
-                                    <TextControl
+                                    <Text
                                         label={__('Min Value', 'jankx')}
                                         value={minValue || ''}
                                         onChange={(value) => setAttributes({ minValue: value })}
                                         type="number"
                                     />
-                                    <TextControl
+                                    <Text
                                         label={__('Max Value', 'jankx')}
                                         value={maxValue || ''}
                                         onChange={(value) => setAttributes({ maxValue: value })}
@@ -546,14 +541,14 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 </>
                             )}
 
-                            <TextControl
+                            <Text
                                 label={__('Placeholder', 'jankx')}
                                 value={placeholder || ''}
                                 onChange={(value) => setAttributes({ placeholder: value })}
                             />
 
                             {isSmartTabChild && metaKey && (
-                                <TextControl
+                                <Text
                                     label={__('Meta Value', 'jankx')}
                                     value={filterValue || ''}
                                     onChange={(value) => setAttributes({ filterValue: value })}
@@ -566,7 +561,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {filterType === 'price' && (
                         <>
-                            <TextControl
+                            <Text
                                 label={__('Currency Symbol', 'jankx')}
                                 value={currency || 'VND'}
                                 onChange={(value) => setAttributes({ currency: value })}
@@ -574,14 +569,14 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                             {isSmartTabChild ? (
                                 <>
-                                    <TextControl
+                                    <Text
                                         label={__('Min Price', 'jankx')}
                                         value={filterValueMin || ''}
                                         onChange={(value) => setAttributes({ filterValueMin: value })}
                                         type="number"
                                         placeholder={__('Giá tối thiểu', 'jankx')}
                                     />
-                                    <TextControl
+                                    <Text
                                         label={__('Max Price', 'jankx')}
                                         value={filterValueMax || ''}
                                         onChange={(value) => setAttributes({ filterValueMax: value })}
@@ -591,13 +586,13 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 </>
                             ) : (
                                 <>
-                                    <TextControl
+                                    <Text
                                         label={__('Min Price', 'jankx')}
                                         value={minPrice || ''}
                                         onChange={(value) => setAttributes({ minPrice: value })}
                                         type="number"
                                     />
-                                    <TextControl
+                                    <Text
                                         label={__('Max Price', 'jankx')}
                                         value={maxPrice || ''}
                                         onChange={(value) => setAttributes({ maxPrice: value })}
@@ -610,7 +605,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {filterType === 'date' && (
                         <>
-                            <SelectControl
+                            <Select
                                 label={__('Date Field', 'jankx')}
                                 value={dateField || 'post_date'}
                                 options={[
@@ -619,7 +614,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 ]}
                                 onChange={(value) => setAttributes({ dateField: value })}
                             />
-                            <ToggleControl
+                            <Toggle
                                 label={__('Date Range', 'jankx')}
                                 checked={dateRange !== undefined ? dateRange : true}
                                 onChange={(value) => setAttributes({ dateRange: value })}
@@ -628,14 +623,14 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                             {isSmartTabChild && (
                                 <>
-                                    <TextControl
+                                    <Text
                                         label={__('Start Date', 'jankx')}
                                         type="date"
                                         value={filterValueStart || ''}
                                         onChange={(value) => setAttributes({ filterValueStart: value })}
                                         help={__('Ngày bắt đầu để filter', 'jankx')}
                                     />
-                                    <TextControl
+                                    <Text
                                         label={__('End Date', 'jankx')}
                                         type="date"
                                         value={filterValueEnd || ''}
@@ -649,7 +644,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {filterType === 'author' && (
                         <>
-                            <SelectControl
+                            <Select
                                 label={__('Display Style', 'jankx')}
                                 value={normalizedDisplayStyle}
                                 options={[
@@ -660,7 +655,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 ]}
                                 onChange={(value) => setAttributes({ displayStyle: value as FilterAttributes['displayStyle'] })}
                             />
-                            <ToggleControl
+                            <Toggle
                                 label={__('Multiple Selection', 'jankx')}
                                 checked={resolvedMultiple}
                                 onChange={(value) => setAttributes({ multipleSelection: value })}
@@ -668,7 +663,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             />
 
                             {isSmartTabChild && (
-                                <SelectControl
+                                <Select
                                     label={__('Select Author', 'jankx')}
                                     value={filterValue || ''}
                                     options={[
@@ -687,18 +682,18 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {filterType === 'keyword' && (
                         <>
-                            <TextControl
+                            <Text
                                 label={__('Placeholder', 'jankx')}
                                 value={placeholder || __('Search...', 'jankx')}
                                 onChange={(value) => setAttributes({ placeholder: value })}
                             />
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Search Button', 'jankx')}
                                 checked={showSearchButton !== undefined ? showSearchButton : false}
                                 onChange={(value) => setAttributes({ showSearchButton: value })}
                             />
                             {showSearchButton ? (
-                                <SelectControl
+                                <Select
                                     label={__('Search Action', 'jankx')}
                                     value={resolvedKeywordAction}
                                     options={[
@@ -710,7 +705,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             ) : null}
                             {showSearchButton ? (
-                                <TextControl
+                                <Text
                                     label={__('Search Button Text', 'jankx')}
                                     value={resolvedSearchButtonText}
                                     onChange={(value) => setAttributes({ searchButtonText: value })}
@@ -718,7 +713,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             ) : null}
                             {showSearchButton ? (
-                                <SelectControl
+                                <Select
                                     label={__('Search Button Display', 'jankx')}
                                     value={resolvedSearchButtonDisplay}
                                     options={[
@@ -731,7 +726,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             ) : null}
                             {showSearchButton && resolvedSearchButtonDisplay !== 'text' ? (
-                                <TextControl
+                                <Text
                                     label={__('Search Button Icon (SVG/HTML)', 'jankx')}
                                     value={resolvedSearchButtonIcon}
                                     onChange={(value) => setAttributes({ searchButtonIcon: value })}
@@ -741,7 +736,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             ) : null}
 
                             {isSmartTabChild && (
-                                <TextControl
+                                <Text
                                     label={__('Search Keyword', 'jankx')}
                                     value={filterValue || ''}
                                     onChange={(value) => setAttributes({ filterValue: value })}
@@ -754,7 +749,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {filterType === 'post_types' && (
                         <>
-                            <SelectControl
+                            <Select
                                 label={__('Display Style', 'jankx')}
                                 value={normalizedDisplayStyle}
                                 options={[
@@ -770,7 +765,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             </p>
 
                             {isSmartTabChild && (
-                                <SelectControl
+                                <Select
                                     label={__('Post Type Value', 'jankx')}
                                     value={filterValue || ''}
                                     options={[
@@ -794,10 +789,10 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             </div>
                         </>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Layout Settings', 'jankx')} initialOpen={false}>
-                    <SelectControl
+                <Panel title={__('Layout Settings', 'jankx')} initialOpen={false}>
+                    <Select
                         label={__('Width', 'jankx')}
                         value={(attributes as any).width || 'full'}
                         options={[
@@ -807,9 +802,9 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         onChange={(value) => setAttributes({ width: value as 'full' | 'fit' })}
                         help={__('Choose how the filter should display: full width or fit to content.', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-            </InspectorControls>
+            </Inspector>
 
             <div {...blockProps}>
                 {/* Preview the real server-rendered control so the editor matches the frontend */}

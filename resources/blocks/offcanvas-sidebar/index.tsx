@@ -2,19 +2,17 @@ import { registerBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import {
     useBlockProps,
-    InspectorControls,
     InnerBlocks,
     useInnerBlocksProps,
     BlockControls
 } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    TextControl,
-    ToggleControl,
-    ToolbarButton,
-    ToolbarGroup
-} from '@wordpress/components';
+import { ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useMemo, useEffect, useState } from '@wordpress/element';
 // @ts-ignore
 import metadata from './block.json';
@@ -90,7 +88,7 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
     }, [attributes.anchor]);
 
     const blockProps = useBlockProps({
-        className: `offcanvas-sidebar-block ${className || ''} ${!isOpen ? 'sidebar-hidden' : ''}`
+        className: `offcanvas-sidebar-block ${className || ''} ${!isOpen ? 'sidebar-hidden' : ''} ${useBlockUi()}`.trim()
     });
 
     // Extract WordPress generated classes for sidebar
@@ -253,21 +251,13 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
                 </ToolbarGroup>
             </BlockControls>
 
-            <InspectorControls>
-                <PanelBody
-                    title={__('Layout & Appearance', 'jankx')}
-                    initialOpen={true}
+            <Inspector>
+                <Panel
+                    title={__('Layout', 'jankx')}
+                    defaultOpen
+                    description={__('Choose how the sidebar appears and behaves on the frontend.', 'jankx')}
                 >
-                    <div style={{ marginBottom: '16px', padding: '12px', background: '#f0f6fc', borderRadius: '4px', border: '1px solid #c5d9ed' }}>
-                        <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: '600', color: '#0073aa' }}>
-                            💡 {__('Quick Setup', 'jankx')}
-                        </p>
-                        <p style={{ margin: '0', fontSize: '11px', color: '#666' }}>
-                            {__('Configure how your sidebar appears and behaves on the frontend.', 'jankx')}
-                        </p>
-                    </div>
-
-                    <SelectControl
+                    <Select
                         label={__('Sidebar Position', 'jankx')}
                         value={sidebarPosition}
                         options={[
@@ -278,71 +268,51 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
                         help={__('Choose which side of the screen the sidebar slides in from', 'jankx')}
                     />
 
-                    <SelectControl
-                        label={__('Animation Style', 'jankx')}
+                    <Select
+                        label={__('Animation', 'jankx')}
                         value={animationEffect}
                         options={ANIMATION_EFFECTS}
                         onChange={(value: string) => setAttributes({ animationEffect: value })}
                         help={__('How the sidebar appears and disappears', 'jankx')}
                     />
 
-                    <TextControl
-                        label={__('Sidebar Width', 'jankx')}
+                    <Text
+                        label={__('Width', 'jankx')}
                         value={sidebarWidth}
                         onChange={(value: string) => setAttributes({ sidebarWidth: value })}
                         help={__('Examples: 300px, 25vw, 20rem, 50%', 'jankx')}
                         placeholder="300px"
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody
-                    title={__('Background & Colors', 'jankx')}
-                    initialOpen={true}
-                >
-                    <div style={{ marginBottom: '12px', padding: '8px', background: '#fff3cd', borderRadius: '4px', border: '1px solid #ffeaa7' }}>
-                        <p style={{ margin: '0', fontSize: '11px', color: '#856404' }}>
-                            🎨 {__('Use the color controls above to set background and text colors', 'jankx')}
-                        </p>
-                    </div>
+                <Panel title={__('Overlay', 'jankx')}>
+                    <ColorField
+                        label={__('Overlay color', 'jankx')}
+                        value={overlayColor}
+                        onChange={(value?: string) => setAttributes({ overlayColor: value || '' })}
+                        help={__('Shown behind the sidebar when it is open.', 'jankx')}
+                    />
+                </Panel>
 
-                    <div className="color-picker-group">
-                        <label>{__('Overlay Background', 'jankx')}</label>
-                        <input
-                            type="color"
-                            value={overlayColor}
-                            onChange={(e) => setAttributes({ overlayColor: e.target.value })}
-                        />
-                        <small style={{ display: 'block', marginTop: '4px', color: '#666' }}>
-                            {__('Background color when sidebar is open', 'jankx')}
-                        </small>
-                    </div>
-                </PanelBody>
-
-                <PanelBody
-                    title={__('Behavior Settings', 'jankx')}
-                    initialOpen={false}
-                >
-                    <ToggleControl
-                        label={__('Show Background Overlay', 'jankx')}
+                <Panel title={__('Behaviour', 'jankx')}>
+                    <Toggle
+                        label={__('Show overlay', 'jankx')}
                         checked={showOverlay}
                         onChange={(value: boolean) => setAttributes({ showOverlay: value })}
                         help={__('Display a semi-transparent overlay behind the sidebar', 'jankx')}
                     />
 
-                    <ToggleControl
-                        label={__('Close When Clicking Overlay', 'jankx')}
+                    <Toggle
+                        label={__('Close on overlay click', 'jankx')}
                         checked={closeOnOverlayClick}
                         onChange={(value: boolean) => setAttributes({ closeOnOverlayClick: value })}
                         help={__('Allow users to close sidebar by clicking the overlay', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody
-                    title={__('Close Button', 'jankx')}
-                    initialOpen={false}
-                >
-                    <ToggleControl
-                        label={__('Show Close Button', 'jankx')}
+                <Panel title={__('Close button', 'jankx')}>
+                    <Toggle
+                        label={__('Show close button', 'jankx')}
                         checked={showCloseButton}
                         onChange={(value: boolean) => setAttributes({ showCloseButton: value })}
                         help={__('Display an X button to close the sidebar', 'jankx')}
@@ -350,8 +320,8 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
 
                     {showCloseButton && (
                         <>
-                            <SelectControl
-                                label={__('Button Position', 'jankx')}
+                            <Select
+                                label={__('Position', 'jankx')}
                                 value={closeButtonPosition}
                                 options={[
                                     { label: __('Top Right', 'jankx'), value: 'top-right' },
@@ -366,32 +336,32 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
 
                             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                                 <div style={{ flex: '1 1 45%', minWidth: '120px' }}>
-                                    <TextControl
-                                        label={__('Offset Top', 'jankx')}
+                                    <Text
+                                        label={__('Offset top', 'jankx')}
                                         value={closeButtonOffsetTop}
                                         onChange={(value: string) => setAttributes({ closeButtonOffsetTop: value })}
                                         placeholder="15px"
                                     />
                                 </div>
                                 <div style={{ flex: '1 1 45%', minWidth: '120px' }}>
-                                    <TextControl
-                                        label={__('Offset Right', 'jankx')}
+                                    <Text
+                                        label={__('Offset right', 'jankx')}
                                         value={closeButtonOffsetRight}
                                         onChange={(value: string) => setAttributes({ closeButtonOffsetRight: value })}
                                         placeholder="15px"
                                     />
                                 </div>
                                 <div style={{ flex: '1 1 45%', minWidth: '120px' }}>
-                                    <TextControl
-                                        label={__('Offset Bottom', 'jankx')}
+                                    <Text
+                                        label={__('Offset bottom', 'jankx')}
                                         value={closeButtonOffsetBottom}
                                         onChange={(value: string) => setAttributes({ closeButtonOffsetBottom: value })}
                                         placeholder="15px"
                                     />
                                 </div>
                                 <div style={{ flex: '1 1 45%', minWidth: '120px' }}>
-                                    <TextControl
-                                        label={__('Offset Left', 'jankx')}
+                                    <Text
+                                        label={__('Offset left', 'jankx')}
                                         value={closeButtonOffsetLeft}
                                         onChange={(value: string) => setAttributes({ closeButtonOffsetLeft: value })}
                                         placeholder="15px"
@@ -401,7 +371,7 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
 
                             <div style={{ display: 'flex', gap: '8px' }}>
                                 <div style={{ flex: 1 }}>
-                                    <SelectControl
+                                    <Select
                                         label={__('Size', 'jankx')}
                                         value={closeButtonSize}
                                         options={[
@@ -413,7 +383,7 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
                                     />
                                 </div>
                                 <div style={{ flex: 1 }}>
-                                    <SelectControl
+                                    <Select
                                         label={__('Style', 'jankx')}
                                         value={closeButtonStyle}
                                         options={[
@@ -427,29 +397,16 @@ function OffcanvasSidebarEdit({ attributes, setAttributes }: OffcanvasSidebarEdi
                                 </div>
                             </div>
 
-                            <div className="color-picker-group">
-                                <label>{__('Button Color', 'jankx')}</label>
-                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                    <input
-                                        type="color"
-                                        value={closeButtonColor === 'inherit' ? '#ffffff' : closeButtonColor}
-                                        onChange={(e) => setAttributes({ closeButtonColor: e.target.value })}
-                                        style={{ width: '40px', height: '32px' }}
-                                    />
-                                    <button
-                                        type="button"
-                                        className="button button-small"
-                                        onClick={() => setAttributes({ closeButtonColor: 'inherit' })}
-                                        style={{ fontSize: '11px' }}
-                                    >
-                                        {__('Inherit Text Color', 'jankx')}
-                                    </button>
-                                </div>
-                            </div>
+                            <ColorField
+                                label={__('Button color', 'jankx')}
+                                value={closeButtonColor === 'inherit' ? undefined : closeButtonColor}
+                                onChange={(value?: string) => setAttributes({ closeButtonColor: value || 'inherit' })}
+                                help={__('Reset to inherit the surrounding text color.', 'jankx')}
+                            />
                         </>
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 {renderSidebarPreview()}

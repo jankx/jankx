@@ -1,6 +1,10 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, useInnerBlocksProps, InspectorControls, ColorPalette } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, RangeControl } from '@wordpress/components';
+import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import type { CarouselSlideProps } from './types';
 
 export default function Edit({ attributes, setAttributes, clientId }: CarouselSlideProps): JSX.Element {
@@ -11,7 +15,7 @@ export default function Edit({ attributes, setAttributes, clientId }: CarouselSl
   } = attributes;
 
   const blockProps = useBlockProps({
-    className: `carousel-slide embla__slide image-size-${imageSize}`,
+    className: `carousel-slide embla__slide image-size-${imageSize} ${useBlockUi()}`.trim(),
     'data-image-size': imageSize
   });
 
@@ -33,10 +37,10 @@ export default function Edit({ attributes, setAttributes, clientId }: CarouselSl
 
   return (
     <>
-      <InspectorControls>
-        <PanelBody title={__('Image Settings', 'jankx')} initialOpen={false}>
-          <SelectControl
-            label={__('Background Image Size', 'jankx')}
+      <Inspector>
+        <Panel title={__('Image', 'jankx')} defaultOpen>
+          <Select
+            label={__('Fit', 'jankx')}
             value={imageSize}
             options={[
               { label: __('Cover', 'jankx'), value: 'cover' },
@@ -44,24 +48,25 @@ export default function Edit({ attributes, setAttributes, clientId }: CarouselSl
               { label: __('Fullwidth', 'jankx'), value: 'fullwidth' }
             ]}
             onChange={(val: string) => setAttributes({ imageSize: val as 'contain' | 'cover' | 'fullwidth' })}
-            help={__('Cover: Fill entire area, Contain: Fit entire image, Fullwidth: Stretch to 100% width and height', 'jankx')}
+            help={__('Cover fills the slide, Contain fits the whole image, Fullwidth stretches to the slide edges.', 'jankx')}
           />
-        </PanelBody>
-        <PanelBody title={__('Overlay Settings', 'jankx')} initialOpen={false}>
-          <p>{__('Overlay Color', 'jankx')}</p>
-          <ColorPalette
+        </Panel>
+
+        <Panel title={__('Overlay', 'jankx')}>
+          <ColorField
+            label={__('Overlay color', 'jankx')}
             value={overlayColor}
-            onChange={(val?: string) => setAttributes({ overlayColor: val || '' })}
+            onChange={(value?: string) => setAttributes({ overlayColor: value || '' })}
           />
-          <RangeControl
-            label={__('Overlay Opacity', 'jankx')}
+          <Range
+            label={__('Overlay opacity', 'jankx')}
             value={overlayOpacity}
             onChange={(val: number | undefined) => setAttributes({ overlayOpacity: val ?? 40 })}
             min={0}
             max={100}
           />
-        </PanelBody>
-      </InspectorControls>
+        </Panel>
+      </Inspector>
       <div {...blockProps}>
         <div className="carousel-slide__overlay" style={overlayStyle}></div>
         <div {...innerBlocksProps} />

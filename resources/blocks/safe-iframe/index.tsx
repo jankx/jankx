@@ -1,16 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    TextControl,
-    ToggleControl,
-    SelectControl,
-    RangeControl,
-    CheckboxControl,
-    BaseControl,
-    Notice,
-} from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
+import { Notice } from '@wordpress/components';
+import Field from '../../shared/ui/Field';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Checkbox, Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useState, useEffect } from '@wordpress/element';
 import metadata from './block.json';
 import './style.scss';
@@ -124,9 +121,9 @@ function Edit({ attributes, setAttributes }: any) {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Iframe Settings', 'jankx')} initialOpen={true}>
-                    <TextControl
+            <Inspector>
+                <Panel title={__('Source', 'jankx')} defaultOpen>
+                    <Text
                         label={__('URL', 'jankx')}
                         value={url}
                         onChange={(value: string) => setAttributes({ url: value })}
@@ -138,37 +135,37 @@ function Edit({ attributes, setAttributes }: any) {
                             {__('Please enter a valid URL', 'jankx')}
                         </Notice>
                     )}
-                    <TextControl
+                    <Text
                         label={__('Title', 'jankx')}
                         value={title}
                         onChange={(value: string) => setAttributes({ title: value })}
                         help={__('Accessibility title for screen readers', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Dimensions', 'jankx')} initialOpen={true}>
-                    <ToggleControl
-                        label={__('Use Aspect Ratio', 'jankx')}
+                <Panel title={__('Size', 'jankx')}>
+                    <Toggle
+                        label={__('Use aspect ratio', 'jankx')}
                         checked={useAspectRatio}
                         onChange={(value: boolean) => setAttributes({ useAspectRatio: value })}
                         help={__('Maintain aspect ratio for responsive design', 'jankx')}
                     />
                     {useAspectRatio ? (
-                        <SelectControl
-                            label={__('Aspect Ratio', 'jankx')}
+                        <Select
+                            label={__('Aspect ratio', 'jankx')}
                             value={aspectRatio}
                             options={ASPECT_RATIO_PRESETS}
                             onChange={(value: string) => setAttributes({ aspectRatio: value })}
                         />
                     ) : (
                         <>
-                            <TextControl
+                            <Text
                                 label={__('Width', 'jankx')}
                                 value={width}
                                 onChange={(value: string) => setAttributes({ width: value })}
                                 help={__('e.g., 100%, 800px, 50vw', 'jankx')}
                             />
-                            <TextControl
+                            <Text
                                 label={__('Height', 'jankx')}
                                 value={height}
                                 onChange={(value: string) => setAttributes({ height: value })}
@@ -176,16 +173,16 @@ function Edit({ attributes, setAttributes }: any) {
                             />
                         </>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Security Settings', 'jankx')} initialOpen={false}>
-                    <BaseControl
+                <Panel title={__('Security', 'jankx')}>
+                    <Field
                         label={__('Sandbox Permissions', 'jankx')}
                         help={__('Control what the iframe can do', 'jankx')}
                     >
-                        <div style={{ marginTop: '8px' }}>
+                        <div className="jankx-checkbox-list">
                             {SANDBOX_OPTIONS.map((option) => (
-                                <CheckboxControl
+                                <Checkbox
                                     key={option.value}
                                     label={option.label}
                                     checked={sandbox.includes(option.value)}
@@ -198,24 +195,24 @@ function Edit({ attributes, setAttributes }: any) {
                                 />
                             ))}
                         </div>
-                    </BaseControl>
-                    <TextControl
-                        label={__('Allow Permissions', 'jankx')}
+                    </Field>
+                    <Text
+                        label={__('Allow permissions', 'jankx')}
                         value={allow}
                         onChange={(value: string) => setAttributes({ allow: value })}
                         help={__('e.g., camera; microphone; geolocation', 'jankx')}
                         placeholder="camera; microphone"
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Display Options', 'jankx')} initialOpen={false}>
-                    <ToggleControl
-                        label={__('Allow Fullscreen', 'jankx')}
+                <Panel title={__('Display', 'jankx')}>
+                    <Toggle
+                        label={__('Allow fullscreen', 'jankx')}
                         checked={allowFullscreen}
                         onChange={(value: boolean) => setAttributes({ allowFullscreen: value })}
                     />
-                    <SelectControl
-                        label={__('Loading Strategy', 'jankx')}
+                    <Select
+                        label={__('Loading strategy', 'jankx')}
                         value={loading}
                         options={[
                             { label: __('Lazy (Load when visible)', 'jankx'), value: 'lazy' },
@@ -223,54 +220,51 @@ function Edit({ attributes, setAttributes }: any) {
                         ]}
                         onChange={(value: string) => setAttributes({ loading: value as any })}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Styling', 'jankx')} initialOpen={false}>
-                    <ToggleControl
-                        label={__('Show Border', 'jankx')}
+                <Panel title={__('Styling', 'jankx')}>
+                    <Toggle
+                        label={__('Show border', 'jankx')}
                         checked={showBorder}
                         onChange={(value: boolean) => setAttributes({ showBorder: value })}
                     />
                     {showBorder && (
                         <>
-                            <RangeControl
-                                label={__('Border Width', 'jankx')}
+                            <Range
+                                label={__('Border width', 'jankx')}
                                 value={borderWidth}
                                 onChange={(value?: number) => setAttributes({ borderWidth: value || 1 })}
                                 min={1}
                                 max={10}
                             />
-                            <BaseControl label={__('Border Color', 'jankx')}>
-                                <input
-                                    type="color"
-                                    value={borderColor}
-                                    onChange={(e) => setAttributes({ borderColor: e.target.value })}
-                                    style={{ width: '100%', height: '40px', cursor: 'pointer' }}
-                                />
-                            </BaseControl>
+                            <ColorField
+                                label={__('Border color', 'jankx')}
+                                value={borderColor}
+                                onChange={(value?: string) => setAttributes({ borderColor: value || '' })}
+                            />
                         </>
                     )}
-                    <RangeControl
-                        label={__('Border Radius', 'jankx')}
+                    <Range
+                        label={__('Corner radius', 'jankx')}
                         value={borderRadius}
                         onChange={(value?: number) => setAttributes({ borderRadius: value || 0 })}
                         min={0}
                         max={50}
                     />
-                    <ToggleControl
-                        label={__('Show Shadow', 'jankx')}
+                    <Toggle
+                        label={__('Show shadow', 'jankx')}
                         checked={showShadow}
                         onChange={(value: boolean) => setAttributes({ showShadow: value })}
                     />
-                    <TextControl
+                    <Text
                         label={__('Custom CSS', 'jankx')}
                         value={customCSS}
                         onChange={(value: string) => setAttributes({ customCSS: value })}
                         help={__('Additional CSS for the iframe container', 'jankx')}
                         placeholder=".safe-iframe-block { ... }"
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 {!url ? (

@@ -166,7 +166,9 @@ jest.mock('@wordpress/compose', () => ({
     useResizeObserver: () => [null, { width: 500, height: 300 }],
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ title, children, initialOpen }: any) => (
         <div data-testid={`panel-${title}`}>
             <button>{title}</button>
@@ -224,6 +226,7 @@ jest.mock('@wordpress/components', () => ({
     Tooltip: ({ children }: any) => <>{children}</>,
     FocalPointPicker: () => <div data-testid="focal-point-picker" />,
 }));
+});
 
 describe('DynamicDataTemplate Edit', () => {
     const defaultAttributes = {
@@ -293,7 +296,7 @@ describe('DynamicDataTemplate Edit', () => {
     it('should toggle item border', () => {
         render(<Edit {...defaultProps} />);
 
-        const toggle = screen.getByTestId('toggle-Show Item Border');
+        const toggle = screen.getByTestId('toggle-Show item border');
         fireEvent.click(toggle);
 
         expect(defaultProps.setAttributes).toHaveBeenCalledWith({ showItemBorder: true });

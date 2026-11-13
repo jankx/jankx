@@ -3,7 +3,6 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
-    InspectorControls,
     useBlockProps,
     useInnerBlocksProps,
     // @ts-ignore - Experimental API may not be in types
@@ -13,22 +12,17 @@ import {
     withColors,
 } from '@wordpress/block-editor';
 import { BlockControls } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    CheckboxControl,
-    TextControl,
-    Button,
-    Dropdown,
-    MenuGroup,
-    MenuItem,
-    ColorPicker,
-    __experimentalUnitControl as UnitControl,
-} from '@wordpress/components';
+import { Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Checkbox, Select, Text, Unit } from '../../shared/ui/controls';
+import { Hint, Warning } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { useMemo, useState, useEffect, useRef } from '@wordpress/element';
 import { createBlock } from '@wordpress/blocks';
-import { code, brush } from '@wordpress/icons';
+import { code } from '@wordpress/icons';
 
 /**
  * Internal dependencies
@@ -230,12 +224,10 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
     }
 
     const blockProps = useBlockProps({
-        className: `smart-tab${isActive ? ' is-active' : ''}${iconType !== 'none' ? ' smart-tab--has-icon' : ''}`,
+        className: `smart-tab${isActive ? ' is-active' : ''}${iconType !== 'none' ? ' smart-tab--has-icon' : ''} ${useBlockUi()}`.trim(),
         'data-trigger': trigger,
-        // Chỉ hiển thị tab đang active để tập trung edit
-        style: {
-            display: isActive ? 'block' : 'none',
-        },
+        // Only the active tab is editable at a time; the others are hidden.
+        hidden: !isActive,
     });
 
     // Determine allowed blocks based on trigger
@@ -337,7 +329,7 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
     // Position/size/color controls that style the icon inside the tabs navigation.
     const renderIconPositionControls = (): JSX.Element => (
         <>
-            <SelectControl
+            <Select
                 label={__('Icon Position', 'jankx')}
                 value={iconPosition}
                 options={[
@@ -349,39 +341,20 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                 }
             />
 
-            <UnitControl
-                label={__('Icon Size', 'jankx')}
+            <Unit
+                label={__('Icon size', 'jankx')}
                 value={iconSize}
                 onChange={(value: string | undefined) =>
                     setAttributes({ iconSize: value || '16px' })
                 }
             />
 
-            <div className="components-base-control">
-                <label className="components-base-control__label">
-                    {__('Icon Color', 'jankx')}
-                </label>
-                <Dropdown
-                    renderToggle={({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) => (
-                        <Button
-                            icon={brush as unknown as React.ComponentType<{}>}
-                            onClick={onToggle}
-                            aria-expanded={isOpen}
-                            variant="secondary"
-                        >
-                            {__('Choose Color', 'jankx')}
-                        </Button>
-                    )}
-                    renderContent={() => (
-                        <ColorPicker
-                            color={iconColor}
-                            onChange={(value: string) => setAttributes({ iconColor: value })}
-                            enableAlpha
-                            defaultValue="#000000"
-                        />
-                    )}
-                />
-            </div>
+            <ColorField
+                label={__('Icon color', 'jankx')}
+                value={iconColor}
+                enableAlpha
+                onChange={(value?: string) => setAttributes({ iconColor: value || '' })}
+            />
         </>
     );
 
@@ -723,9 +696,9 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Tab Settings', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Tab', 'jankx')} defaultOpen>
+                    <Select
                         label={__('Trigger', 'jankx')}
                         value={trigger}
                         options={triggerOptions}
@@ -733,7 +706,7 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                         help={triggerConfig?.description || __('Select behaviour for this tab.', 'jankx')}
                     />
 
-                    <TextControl
+                    <Text
                         label={__('Tab Title', 'jankx')}
                         value={allowCustomTitle ? title : previewTitle}
                         onChange={(value: string) => {
@@ -750,28 +723,29 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                                 : __('Title is managed by the selected trigger.', 'jankx')
                         }
                     />
+                </Panel>
 
-                    {/* Advanced Filter Trigger Settings */}
-                    {trigger === 'advanced-filter' && (
-                        <PanelBody title={__('Filter Settings', 'jankx')} initialOpen={true}>
+                {/* Advanced Filter Trigger Settings */}
+                {trigger === 'advanced-filter' && (
+                    <Panel title={__('Filter', 'jankx')}>
                             {dynamicDataLayoutBlocks.length === 0 ? (
-                                <p style={{ color: '#d63638' }}>
+                                <Warning>
                                     {__('No Dynamic Data Layout or Dynamic Term Layout blocks found on this page. Add one first.', 'jankx')}
-                                </p>
+                                </Warning>
                             ) : (
                                 <>
                                     <div style={{ marginBottom: '8px' }}>
-                                        <strong>{__('Target Blocks', 'jankx')}</strong>
-                                        <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#666' }}>
+                                        <strong>{__('Target blocks', 'jankx')}</strong>
+                                        <Hint>
                                             {__('Select one or more layout blocks to filter. All selected blocks are filtered when this tab is clicked.', 'jankx')}
-                                        </p>
+                                        </Hint>
                                     </div>
                                     {dynamicDataLayoutBlocks.map((block) => {
                                         const savedIds = ((triggerSettings as Record<string, unknown>)?.targetBlockIds as string[]) ||
                                             ((triggerSettings as Record<string, unknown>)?.targetBlockId ? [(triggerSettings as Record<string, unknown>)?.targetBlockId as string] : []);
                                         const checked = savedIds.includes(block.id);
                                         return (
-                                            <CheckboxControl
+                                            <Checkbox
                                                 key={block.id}
                                                 label={`${block.name} (${block.postType})`}
                                                 checked={checked}
@@ -809,20 +783,20 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                                             <p style={{ margin: 0, fontSize: '12px' }}>
                                                 <strong>{selectedTargetBlock.postType}</strong>
                                             </p>
-                                            <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#666' }}>
+                                            <Hint>
                                                 {__('Configure the filter using the Advanced Filter block below.', 'jankx')}
-                                            </p>
+                                            </Hint>
                                                 </div>
                                     )}
                                 </>
                             )}
-                        </PanelBody>
-                    )}
+                    </Panel>
+                )}
 
-                    {/* Open Link Trigger Settings */}
-                    {trigger === 'open-link' && (
-                        <PanelBody title={__('Open Link Settings', 'jankx')} initialOpen={true}>
-                            <TextControl
+                {/* Open Link Trigger Settings */}
+                {trigger === 'open-link' && (
+                    <Panel title={__('Open link', 'jankx')}>
+                            <Text
                                 label={__('URL', 'jankx')}
                                 value={(triggerSettings as Record<string, unknown>)?.url as string || ''}
                                 onChange={(value: string) =>
@@ -836,7 +810,7 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                                 placeholder="https://example.com"
                                 help={__('Enter the destination URL', 'jankx')}
                             />
-                            <SelectControl
+                            <Select
                                 label={__('Open In', 'jankx')}
                                 value={(triggerSettings as Record<string, unknown>)?.target as '_self' | '_blank' || '_self'}
                                 options={[
@@ -852,7 +826,7 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                                     })
                                 }
                             />
-                            <TextControl
+                            <Text
                                 label={__('Rel', 'jankx')}
                                 value={(triggerSettings as Record<string, unknown>)?.rel as string || ''}
                                 onChange={(value: string) =>
@@ -866,13 +840,12 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                                 placeholder="noopener noreferrer"
                                 help={__('Optional rel attribute (e.g. noopener, noreferrer, nofollow)', 'jankx')}
                             />
-                        </PanelBody>
-                    )}
-                </PanelBody>
+                    </Panel>
+                )}
 
                 {allowCustomIcon && (
-                <PanelBody title={__('Tab Icon', 'jankx')} initialOpen={false}>
-                    <SelectControl
+                    <Panel title={__('Icon', 'jankx')}>
+                    <Select
                         label={__('Icon Type', 'jankx')}
                         value={iconType}
                         options={[
@@ -921,7 +894,7 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                                             }}
                                             icons={allIcons}
                                         />
-                                        <TextControl
+                                        <Text
                                             label={__('SVG Code', 'jankx')}
                                             value={icon}
                                             onChange={handleCustomSvg}
@@ -945,9 +918,9 @@ export default function Edit({ attributes, setAttributes, clientId, context }: S
                             </>
                         )
                     )}
-                </PanelBody>
+                    </Panel>
                 )}
-            </InspectorControls>
+            </Inspector>
 
             <div {...blockProps}>
                 {allowCustomContent ? (

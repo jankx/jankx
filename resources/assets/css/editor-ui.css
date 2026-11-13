@@ -1,0 +1,391 @@
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/.pnpm/css-loader@7.1.2_webpack@5.104.1/node_modules/css-loader/dist/cjs.js!./node_modules/.pnpm/postcss-loader@8.2.0_postcss@8.5.6_typescript@5.9.3_webpack@5.104.1/node_modules/postcss-loader/dist/cjs.js!./node_modules/.pnpm/sass-loader@16.0.6_sass@1.97.3_webpack@5.104.1/node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]!./shared/ui/editor.scss ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+@charset "UTF-8";
+/**
+ * Jankx Editor UI — shared control styling.
+ *
+ * Loaded once in the block editor (not per block) so every inspector control
+ * in every block has the same rhythm, label weight, help text tone and color
+ * trigger. Only theme-level tokens are set here; block-specific overrides stay
+ * in each block's editor.scss.
+ */
+:root {
+  --jankx-ui-gap: 12px;
+  --jankx-ui-gap-sm: 8px;
+  --jankx-ui-radius: 4px;
+  --jankx-ui-label: #1e1e1e;
+  --jankx-ui-help: #757575;
+  --jankx-ui-border: #e0e0e0;
+  --jankx-ui-surface: #fff;
+  --jankx-ui-accent: var(--wp-admin-theme-color, #3858e9);
+}
+
+/* ---------------------------------------------------------------------------
+ * Inspector shell
+ * ------------------------------------------------------------------------- */
+.jankx-inspector-ui {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jankx-ui-gap);
+}
+
+.jankx-inspector-ui .components-panel__body {
+  border-top: 1px solid var(--jankx-ui-border);
+  margin: 0;
+  padding: 0;
+}
+
+.jankx-inspector-ui .components-panel__body.is-opened {
+  padding: 0 0 var(--jankx-ui-gap);
+}
+
+.jankx-inspector-ui .components-panel__body-toggle {
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--jankx-ui-label);
+}
+
+.jankx-inspector-ui .components-panel__body-title:hover {
+  color: var(--jankx-ui-accent);
+}
+
+.jankx-inspector-ui .components-panel__body > .components-panel__body-title svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Panel content: every control becomes a row with even spacing. */
+.jankx-inspector-ui .components-panel__body.is-opened > :not(.components-panel__body-title) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.jankx-panel__description {
+  margin: 0 0 var(--jankx-ui-gap);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--jankx-ui-help);
+}
+
+/* ---------------------------------------------------------------------------
+ * Fields
+ * ------------------------------------------------------------------------- */
+.jankx-field {
+  margin-bottom: var(--jankx-ui-gap);
+}
+
+.jankx-field:last-child {
+  margin-bottom: 0;
+}
+
+.jankx-field > .components-base-control__field {
+  margin-bottom: 0;
+}
+
+.jankx-field .components-base-control__label,
+.jankx-inspector-ui .components-base-control__label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  color: var(--jankx-ui-label);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.jankx-field .components-base-control__help,
+.jankx-inspector-ui .components-base-control__help {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--jankx-ui-help);
+}
+
+/* Toggles: label above the switch, matching core. */
+.jankx-inspector-ui .components-toggle-control .components-base-control__field {
+  align-items: center;
+  gap: 8px;
+}
+
+.jankx-inspector-ui .components-toggle-control .components-toggle-control__label {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 0;
+}
+
+/* Selects/inputs share one height so rows line up. */
+.jankx-inspector-ui .components-select-control__input,
+.jankx-inspector-ui .components-text-control__input,
+.jankx-inspector-ui .components-textarea-control__input {
+  font-size: 13px;
+  border-radius: var(--jankx-ui-radius);
+}
+
+.jankx-inspector-ui .components-textarea-control__input {
+  min-height: 80px;
+}
+
+.jankx-inspector-ui .components-unit-control__select,
+.jankx-inspector-ui .components-unit-control__input {
+  font-size: 13px;
+}
+
+/* Range control: label and value on one line, then the slider. */
+.jankx-inspector-ui .components-range-control__wrapper {
+  gap: 8px;
+}
+
+.jankx-inspector-ui .components-range-control__slider-container {
+  margin-top: 8px;
+}
+
+.jankx-inspector-ui .components-range-control__number {
+  width: 56px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Breakpoint switcher
+ * ------------------------------------------------------------------------- */
+.jankx-device-tabs {
+  display: inline-flex;
+  margin-bottom: var(--jankx-ui-gap-sm);
+  padding: 2px;
+  border-radius: var(--jankx-ui-radius);
+  background: #f0f0f0;
+}
+
+.jankx-device-tabs .components-button {
+  min-width: 32px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.jankx-device-tabs .components-button.is-pressed:not(:disabled) {
+  background: var(--jankx-ui-surface);
+  color: var(--jankx-ui-label);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------------------------------------------------------------------------
+ * Color
+ * ------------------------------------------------------------------------- */
+.jankx-color-field__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--jankx-ui-border);
+  border-radius: var(--jankx-ui-radius);
+  background: var(--jankx-ui-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.jankx-color-field__trigger:hover {
+  border-color: var(--jankx-ui-accent);
+}
+
+.jankx-color-field__swatch {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+  background-image: linear-gradient(45deg, #ddd 25%, transparent 25%), linear-gradient(-45deg, #ddd 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ddd 75%), linear-gradient(-45deg, transparent 75%, #ddd 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}
+
+.jankx-color-field__value {
+  font-size: 12px;
+  color: var(--jankx-ui-label);
+  text-transform: uppercase;
+}
+
+.jankx-color-field__panel {
+  padding: 12px;
+  min-width: 240px;
+}
+
+.jankx-color-field__panel .components-color-palette__custom-colors {
+  margin-top: 8px;
+}
+
+.jankx-color-popover .components-popover__content {
+  border-radius: var(--jankx-ui-radius);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------------------------------------------------------------------------
+ * Inline copy
+ * ------------------------------------------------------------------------- */
+.jankx-hint {
+  margin: 0 0 var(--jankx-ui-gap-sm);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--jankx-ui-help);
+}
+
+.jankx-warning {
+  margin: 0 0 var(--jankx-ui-gap-sm);
+  padding: 8px 10px;
+  border-left: 3px solid #f0b849;
+  border-radius: 2px;
+  background: #fdf7e7;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b4c00;
+}
+
+.jankx-subheading {
+  margin: var(--jankx-ui-gap) 0 var(--jankx-ui-gap-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--jankx-ui-label);
+}
+
+.jankx-tip.components-notice {
+  margin: 0 0 var(--jankx-ui-gap);
+  padding: 8px 10px;
+  font-size: 12px;
+  border-radius: var(--jankx-ui-radius);
+}
+
+/* Empty-state / helper rows inside panels. */
+.jankx-inspector-ui .components-placeholder {
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--jankx-ui-radius);
+  box-shadow: none;
+  border: 1px dashed var(--jankx-ui-border);
+}
+
+.jankx-inspector-ui .components-spinner {
+  margin: 8px auto;
+}
+
+/* ---------------------------------------------------------------------------
+ * Canvas
+ * ------------------------------------------------------------------------- */
+.jankx-block {
+  position: relative;
+}
+
+.jankx-inline-list {
+  max-height: 140px;
+  margin: 0;
+  padding-left: 18px;
+  overflow: auto;
+  font-size: 12px;
+  color: var(--jankx-ui-label);
+}
+
+.jankx-inline-box {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--jankx-ui-radius);
+  background: #f0f0f1;
+  font-size: 12px;
+  color: var(--jankx-ui-label);
+}
+
+.jankx-inline-box > strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.jankx-columns-row {
+  display: flex;
+  gap: var(--jankx-ui-gap-sm);
+}
+
+.jankx-inline-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--jankx-ui-gap-sm);
+}
+
+.jankx-inline-box__action {
+  margin-top: var(--jankx-ui-gap-sm);
+}
+
+.jankx-columns-row__col {
+  flex: 1;
+  min-width: 0;
+}
+
+.jankx-template-empty {
+  padding: 1rem;
+  border: 2px dashed var(--jankx-ui-accent);
+  border-radius: var(--jankx-ui-radius);
+  background: #f0f6fc;
+}
+
+.jankx-template-empty__title {
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--jankx-ui-accent);
+}
+
+.jankx-media-preview {
+  margin-top: var(--jankx-ui-gap-sm);
+}
+
+.jankx-media-preview__img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.jankx-media-upload {
+  display: flex;
+  align-items: center;
+  gap: var(--jankx-ui-gap-sm);
+}
+
+.jankx-media-upload--spaced {
+  margin-top: var(--jankx-ui-gap-sm);
+}
+
+.jankx-media-upload__thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--jankx-ui-radius);
+  object-fit: cover;
+}
+
+.jankx-media-upload__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+}
+
+.jankx-media-upload__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jankx-media-preview__remove {
+  margin-top: var(--jankx-ui-gap-sm);
+}
+
+.jankx-checkbox-list {
+  margin-top: var(--jankx-ui-gap-sm);
+}
+
+/*# sourceMappingURL=editor-ui.css.map*/

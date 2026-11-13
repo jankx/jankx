@@ -1,6 +1,10 @@
-import { useBlockProps, InspectorControls, BlockControls, AlignmentToolbar } from '@wordpress/block-editor';
-import { PanelBody, CheckboxControl, Placeholder, SelectControl } from '@wordpress/components';
+import { useBlockProps, BlockControls, AlignmentToolbar } from '@wordpress/block-editor';
+import { Placeholder } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Checkbox, Select } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import './editor.scss';
 
 interface LayoutSwitcherAttributes {
@@ -39,7 +43,7 @@ export default function Edit({
     const { postType, displayLayout } = context;
 
     const blockProps = useBlockProps({
-        className: `jankx-layout-switcher-edit layout-switcher--align-${alignment}`
+        className: `jankx-layout-switcher-edit layout-switcher--align-${alignment} ${useBlockUi()}`.trim()
     });
 
     // Get layouts from localized data
@@ -72,8 +76,8 @@ export default function Edit({
             <div {...blockProps}>
                 <Placeholder
                     icon="layout"
-                    label={__('Layout Switcher', 'jankx')}
-                    instructions={__('Please place this block inside a Dynamic Data Layout block.', 'jankx')}
+                    label={__('Layout switcher', 'jankx')}
+                    instructions={__('Place this block inside a Dynamic Data Layout block.', 'jankx')}
                 />
             </div>
         );
@@ -87,30 +91,35 @@ export default function Edit({
                     onChange={(val) => setAttributes({ alignment: val })}
                 />
             </BlockControls>
-            <InspectorControls>
-                <PanelBody title={__('Display Settings', 'jankx')}>
-                    <SelectControl
-                        label={__('Display Type', 'jankx')}
+            <Inspector>
+                <Panel title={__('Display', 'jankx')} defaultOpen>
+                    <Select
+                        label={__('Show', 'jankx')}
                         value={displayType}
                         options={[
-                            { label: __('Icons Only', 'jankx'), value: 'icons' },
-                            { label: __('Labels Only', 'jankx'), value: 'labels' },
-                            { label: __('Both', 'jankx'), value: 'both' }
+                            { label: __('Icons only', 'jankx'), value: 'icons' },
+                            { label: __('Labels only', 'jankx'), value: 'labels' },
+                            { label: __('Icons and labels', 'jankx'), value: 'both' }
                         ]}
                         onChange={(val) => setAttributes({ displayType: val })}
                     />
-                </PanelBody>
-                <PanelBody title={__('Supported Layouts', 'jankx')}>
+                </Panel>
+                <Panel title={__('Layouts', 'jankx')}>
+                    {layoutOptions.length === 0 && (
+                        <p className="jankx-hint">
+                            {__('No layouts registered for this post type.', 'jankx')}
+                        </p>
+                    )}
                     {layoutOptions.map(layout => (
-                        <CheckboxControl
+                        <Checkbox
                             key={layout.name}
                             label={layout.title}
                             checked={supportedLayouts.includes(layout.name)}
                             onChange={() => toggleLayout(layout.name)}
                         />
                     ))}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
             <div {...blockProps}>
                 <div className={`jankx-layout-switcher layout-switcher--type-${displayType}`}>
                     <ul className="layout-options">

@@ -1,11 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, InnerBlocks } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    RangeControl,
-    ToggleControl,
-} from '@wordpress/components';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Range, Select, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import { useMemo } from '@wordpress/element';
@@ -96,6 +94,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             'jankx-term-list',
             `jankx-term-list--${layout}`,
             !postsPerPage ? 'jankx-term-list--all' : '',
+            useBlockUi(),
         ]
             .filter(Boolean)
             .join(' '),
@@ -107,9 +106,9 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Term Query', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Query', 'jankx')} defaultOpen>
+                    <Select
                         label={__('Taxonomy', 'jankx')}
                         value={taxonomy}
                         options={
@@ -121,7 +120,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         help={__('Select a taxonomy to display its terms.', 'jankx')}
                     />
 
-                    <RangeControl
+                    <Range
                         label={__('Number of terms', 'jankx')}
                         value={postsPerPage}
                         onChange={(value) => setAttr('postsPerPage', value || 0)}
@@ -131,35 +130,35 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         help={__('0 = show all terms.', 'jankx')}
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Order by', 'jankx')}
                         value={orderBy}
                         options={ORDER_BY_OPTIONS}
                         onChange={(value) => setAttr('orderBy', value)}
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Order', 'jankx')}
                         value={order}
                         options={ORDER_OPTIONS}
                         onChange={(value) => setAttr('order', value)}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Hide empty terms', 'jankx')}
                         checked={hideEmpty}
                         onChange={(value) => setAttr('hideEmpty', value)}
                     />
 
                     {isHierarchical && (
-                        <ToggleControl
-                            label={__('Show only top level terms', 'jankx')}
+                        <Toggle
+                            label={__('Show only top-level terms', 'jankx')}
                             checked={showOnlyTopLevel}
                             onChange={(value) => setAttr('showOnlyTopLevel', value)}
                         />
                     )}
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Show term count', 'jankx')}
                         checked={showTermCount}
                         onChange={(value) => setAttr('showTermCount', value)}
@@ -168,11 +167,11 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                             'jankx',
                         )}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Layout', 'jankx')} initialOpen={false}>
-                    <SelectControl
-                        label={__('Items layout', 'jankx')}
+                <Panel title={__('Layout', 'jankx')}>
+                    <Select
+                        label={__('Item layout', 'jankx')}
                         value={layout}
                         options={LAYOUT_OPTIONS}
                         onChange={(value) =>
@@ -181,7 +180,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     />
 
                     {layout !== 'list' && (
-                        <RangeControl
+                        <Range
                             label={__('Columns', 'jankx')}
                             value={columns}
                             onChange={(value) => setAttr('columns', value || 3)}
@@ -190,8 +189,8 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                             step={1}
                         />
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <InnerBlocks

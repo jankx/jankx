@@ -1,18 +1,12 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
-import {
-    useBlockProps,
-    InspectorControls
-} from '@wordpress/block-editor';
-import {
-    PanelBody,
-    TextControl,
-    SelectControl,
-    ColorPicker,
-    RangeControl,
-    Button
-} from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
 import { useState } from '@wordpress/element';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select, Text } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 // @ts-ignore
 import metadata from './block.json';
 
@@ -71,11 +65,10 @@ function OffcanvasTriggerEdit({ attributes, setAttributes }: OffcanvasTriggerEdi
         className
     } = attributes;
 
-    const [isColorPickerOpen, setIsColorPickerOpen] = useState<boolean>(false);
     const [isActive, setIsActive] = useState<boolean>(false);
 
     const blockProps = useBlockProps({
-        className: `offcanvas-trigger-block display-${displayOn} ${className || ''} editor-always-visible`
+        className: `offcanvas-trigger-block display-${displayOn} ${className || ''} editor-always-visible ${useBlockUi()}`.trim()
     });
 
     // Handle click in editor - toggle active state for preview
@@ -146,9 +139,9 @@ function OffcanvasTriggerEdit({ attributes, setAttributes }: OffcanvasTriggerEdi
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Animation Settings', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Toggle', 'jankx')} defaultOpen>
+                    <Select
                         label={__('Animation Skin', 'jankx')}
                         value={animationSkin}
                         options={ANIMATION_SKIN_OPTIONS}
@@ -156,50 +149,31 @@ function OffcanvasTriggerEdit({ attributes, setAttributes }: OffcanvasTriggerEdi
                         help={__('Choose the animation style for the hamburger menu toggle.', 'jankx')}
                     />
 
-                    <TextControl
-                        label={__('Target Sidebar ID', 'jankx')}
+                    <Text
+                        label={__('Target sidebar ID', 'jankx')}
                         value={targetSidebarId}
                         onChange={(value: string) => setAttributes({ targetSidebarId: value })}
                         help={__('Enter the ID of the offcanvas sidebar to trigger. Leave empty to trigger the first sidebar found.', 'jankx')}
                     />
 
-                    <SelectControl
-                        label={__('Bar Lengths', 'jankx')}
+                    <Select
+                        label={__('Bar lengths', 'jankx')}
                         value={barLengths}
                         options={BAR_LENGTH_OPTIONS}
                         onChange={(value: string) => setAttributes({ barLengths: value })}
                         help={__('Choose the length pattern for hamburger bars.', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Appearance', 'jankx')} initialOpen={false}>
-                    <div className="color-control">
-                        <label>{__('Bar Color', 'jankx')}</label>
-                        <Button
-                            variant="secondary"
-                            onClick={() => setIsColorPickerOpen(!isColorPickerOpen)}
-                            style={{
-                                backgroundColor: barColor,
-                                color: '#fff',
-                                width: '100%',
-                                justifyContent: 'center',
-                                marginTop: '8px'
-                            }}
-                        >
-                            {barColor}
-                        </Button>
-                        {isColorPickerOpen && (
-                            <div className="color-picker-popup" style={{ marginTop: '8px' }}>
-                                <ColorPicker
-                                    color={barColor}
-                                    onChange={(color: string) => setAttributes({ barColor: color })}
-                                />
-                            </div>
-                        )}
-                    </div>
+                <Panel title={__('Bars', 'jankx')}>
+                    <ColorField
+                        label={__('Bar color', 'jankx')}
+                        value={barColor}
+                        onChange={(color?: string) => setAttributes({ barColor: color || '' })}
+                    />
 
-                    <RangeControl
-                        label={__('Bar Thickness (px)', 'jankx')}
+                    <Range
+                        label={__('Bar thickness (px)', 'jankx')}
                         value={barThickness}
                         onChange={(value: number | undefined) => {
                             if (value !== undefined) {
@@ -211,8 +185,8 @@ function OffcanvasTriggerEdit({ attributes, setAttributes }: OffcanvasTriggerEdi
                         step={1}
                     />
 
-                    <RangeControl
-                        label={__('Bar Width (px)', 'jankx')}
+                    <Range
+                        label={__('Bar width (px)', 'jankx')}
                         value={barWidth}
                         onChange={(value: number | undefined) => {
                             if (value !== undefined) {
@@ -224,8 +198,8 @@ function OffcanvasTriggerEdit({ attributes, setAttributes }: OffcanvasTriggerEdi
                         step={1}
                     />
 
-                    <RangeControl
-                        label={__('Bar Spacing (px)', 'jankx')}
+                    <Range
+                        label={__('Bar spacing (px)', 'jankx')}
                         value={barSpacing}
                         onChange={(value: number | undefined) => {
                             if (value !== undefined) {
@@ -237,18 +211,18 @@ function OffcanvasTriggerEdit({ attributes, setAttributes }: OffcanvasTriggerEdi
                         step={1}
                         help={__('Distance between the bars.', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Display Settings', 'jankx')} initialOpen={false}>
-                    <SelectControl
-                        label={__('Display On', 'jankx')}
+                <Panel title={__('Visibility', 'jankx')}>
+                    <Select
+                        label={__('Show on', 'jankx')}
                         value={displayOn}
                         options={DISPLAY_OPTIONS}
                         onChange={(value: string) => setAttributes({ displayOn: value })}
                         help={__('Control which devices this trigger button appears on. Note: The trigger is always visible in the editor for easy editing.', 'jankx')}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <button

@@ -1,16 +1,13 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, InnerBlocks, store as blockEditorStore } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    RangeControl,
-    ToggleControl,
-    Spinner,
-    TextControl,
-    FormTokenField,
-    Button,
-    BaseControl,
-} from '@wordpress/components';
+import { useBlockProps, InnerBlocks, store as blockEditorStore } from '@wordpress/block-editor';
+import { FormTokenField, Spinner, Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import Field from '../../shared/ui/Field';
+import MinHeightField from '../../shared/ui/MinHeightField';
+import { Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useState, useMemo, useRef } from '@wordpress/element';
 import type { CSSProperties } from 'react';
@@ -744,6 +741,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
         textColorSlug ? `has-${textColorSlug}-color` : undefined,
         hasBackground ? 'has-background' : undefined,
         hasTextColor ? 'has-text-color' : undefined,
+        useBlockUi(),
     ].filter(Boolean).join(' ');
 
     const editorStyle: CSSProperties = {
@@ -783,8 +781,11 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
         'data-layout': layout,
     } as any);
 
-    // Responsive Min Height state - must be at top level (Rules of Hooks)
-    const [minHeightDevice, setMinHeightDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+    const minHeightValues = (attributes as any).minHeight || {
+        desktop: '',
+        tablet: '',
+        mobile: '',
+    };
 
     const resolvedResponsiveColumns = responsiveColumns && typeof responsiveColumns === 'object'
         ? responsiveColumns
@@ -950,7 +951,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
         switch (setting.type) {
             case 'text':
                 return (
-                    <TextControl
+                    <Text
                         {...commonProps}
                         value={(attributes as any)[setting.name!] || setting.default || ''}
                         onChange={(value) => setAttributes({ [setting.name!]: value })}
@@ -958,7 +959,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                 );
             case 'number':
                 return (
-                    <TextControl
+                    <Text
                         {...commonProps}
                         type="number"
                         value={(attributes as any)[setting.name!] || setting.default || ''}
@@ -967,7 +968,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                 );
             case 'range':
                 return (
-                    <RangeControl
+                    <Range
                         {...commonProps}
                         value={(attributes as any)[setting.name!] || setting.default}
                         onChange={(value) => setAttributes({ [setting.name!]: value })}
@@ -978,7 +979,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                 );
             case 'toggle':
                 return (
-                    <ToggleControl
+                    <Toggle
                         {...commonProps}
                         checked={(attributes as any)[setting.name!] ?? setting.default}
                         onChange={(value) => setAttributes({ [setting.name!]: value })}
@@ -986,7 +987,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                 );
             case 'select':
                 return (
-                    <SelectControl
+                    <Select
                         {...commonProps}
                         value={(attributes as any)[setting.name!] || setting.default}
                         options={setting.options || []}
@@ -995,11 +996,11 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                 );
             case 'panel':
                 return (
-                    <PanelBody title={setting.title} initialOpen={setting.initialOpen} key={index}>
+                    <Panel title={setting.title} defaultOpen={setting.initialOpen} key={index}>
                         {setting.controls?.map((childSetting, childIndex) =>
                             renderSettingsControl(childSetting, childIndex)
                         )}
-                    </PanelBody>
+                    </Panel>
                 );
             default:
                 return null;
@@ -1087,9 +1088,9 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
     return (
         <>
-            <InspectorControls group="settings">
-                <PanelBody title={__('Query Settings', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Query', 'jankx')} defaultOpen>
+                    <Select
                         label={__('Query Preset', 'jankx')}
                         value={queryPreset}
                         options={queryPresetOptions}
@@ -1100,7 +1101,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     />
 
                     {!useMultiPostType ? (
-                        <SelectControl
+                        <Select
                             label={__('Post Type', 'jankx')}
                             value={postType}
                             options={postTypeOptions}
@@ -1111,7 +1112,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         />
                     ) : null}
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Multi Post Type', 'jankx')}
                         checked={useMultiPostType}
                         onChange={(value) => {
@@ -1125,7 +1126,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         help={__('Enable selecting multiple post types', 'jankx')}
                     />
                     {useMultiPostType ? (
-                        <BaseControl
+                        <Field
                             label={__('Post Types (Multiple)', 'jankx')}
                             help={__('Select multiple post types to include', 'jankx')}
                         >
@@ -1149,11 +1150,11 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     }
                                 }}
                             />
-                        </BaseControl>
+                        </Field>
                     ) : null}
 
                     {/* Posts Per Page - Show for all presets */}
-                    <RangeControl
+                    <Range
                         label={__('Posts Per Page', 'jankx')}
                         value={postsPerPage}
                         onChange={(value) => setAttributes({ postsPerPage: value || 10 })}
@@ -1163,7 +1164,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     />
 
                     {postType === 'post' ? (
-                        <ToggleControl
+                        <Toggle
                             label={__('Include Sticky Posts', 'jankx')}
                             checked={includeStickyPosts}
                             onChange={(value) => setAttributes({ includeStickyPosts: value })}
@@ -1173,7 +1174,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {/* Current-term (queried object) filter for the "default" preset */}
                     {queryPreset === 'default' ? (
-                        <ToggleControl
+                        <Toggle
                             label={__('Filter by current term (queried object)', 'jankx')}
                             checked={taxQuery.some((tq) => tq.operator === 'CURRENT_QUERIED_OBJECT')}
                             onChange={(value) => {
@@ -1198,7 +1199,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         }
                         return (
                             <>
-                                <SelectControl
+                                <Select
                                     label={__('Order By', 'jankx')}
                                     value={orderBy}
                                     options={orderByOptions}
@@ -1220,7 +1221,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     }}
                                     help={__('Sort posts by which criteria', 'jankx')}
                                 />
-                                <SelectControl
+                                <Select
                                     label={__('Order', 'jankx')}
                                     value={order as 'ASC' | 'DESC'}
                                     options={orderOptions}
@@ -1231,11 +1232,11 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             </>
                         );
                     })()}
-                </PanelBody>
+                </Panel>
 
                 {/* Layout Settings */}
-                <PanelBody title={__('Layout', 'jankx')} initialOpen={true}>
-                    <SelectControl
+                <Panel title={__('Layout', 'jankx')} initialOpen={true}>
+                    <Select
                         label={__('Layout Type', 'jankx')}
                         value={layout}
                         options={layoutOptions.length > 0 ? layoutOptions : [
@@ -1267,7 +1268,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             }}
                         />
                     ) : null}
-                    <RangeControl
+                    <Range
                         label={__('Space Between', 'jankx')}
                         value={spaceBetween}
                         onChange={(value) => setAttributes({ spaceBetween: value || 0 })}
@@ -1275,96 +1276,39 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         max={100}
                         help={__('Space between items in pixels', 'jankx')}
                     />
-                    {/* Responsive Min Height */}
-                    {(() => {
-                        const minHeightValues = (attributes as any).minHeight || { desktop: '', tablet: '', mobile: '' };
-                        const units = [
-                            { value: 'px', label: 'px' },
-                            { value: 'vh', label: 'vh' },
-                            { value: '%', label: '%' },
-                        ];
-                        return (
-                            <div style={{ marginBottom: '16px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                    <label style={{ fontSize: '13px', fontWeight: '500' }}>{__('Min Height', 'jankx')}</label>
-                                    <div style={{ display: 'flex', gap: '2px', background: '#f0f0f0', borderRadius: '4px', padding: '2px' }}>
-                                        {(['desktop', 'tablet', 'mobile'] as const).map((device) => (
-                                            <Button
-                                                key={device}
-                                                isPressed={minHeightDevice === device}
-                                                onClick={() => setMinHeightDevice(device)}
-                                                variant={minHeightDevice === device ? 'primary' : 'secondary'}
-                                                size="small"
-                                                title={device.charAt(0).toUpperCase() + device.slice(1)}
-                                            >
-                                                {device === 'desktop' ? '🖥️' : '📱'}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </div>
-                                {(() => {
-                                    const value = minHeightValues[minHeightDevice] || '';
-                                    const match = String(value).match(/^([\d.]+)(px|vh|%)?$/);
-                                    const amount = match?.[1] || '';
-                                    const unit = match?.[2] || 'px';
-                                    const updateMinHeight = (nextAmount: string, nextUnit = unit) => {
-                                        const nextValue = nextAmount ? `${nextAmount}${nextUnit}` : '';
-                                        setAttributes({
-                                            minHeight: { ...minHeightValues, [minHeightDevice]: nextValue }
-                                        } as any);
-                                    };
-
-                                    return (
-                                        <div style={{ display: 'flex', gap: '8px' }}>
-                                            <TextControl
-                                                label={__('Value', 'jankx')}
-                                                type="number"
-                                                value={amount}
-                                                onChange={(nextAmount) => updateMinHeight(nextAmount)}
-                                                min={0}
-                                                help={__('Set minimum height for the wrapper', 'jankx')}
-                                            />
-                                            <SelectControl
-                                                label={__('Unit', 'jankx')}
-                                                value={unit}
-                                                options={units}
-                                                onChange={(nextUnit) => updateMinHeight(amount, nextUnit)}
-                                            />
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-                        );
-                    })()}
+                    <MinHeightField
+                        values={minHeightValues}
+                        onChange={(next) => setAttributes({ minHeight: next } as any)}
+                    />
 
                     {/* Layout Specific Settings (Inline) */}
                     {settingsDefinition.filter(s => s.type !== 'panel').map((setting, index) => renderSettingsControl(setting, index))}
-                </PanelBody>
+                </Panel>
 
                 {/* Layout Specific Panels (Dynamic) */}
                 {settingsDefinition.filter(s => s.type === 'panel').map((setting, index) => renderSettingsControl(setting, index))}
 
-                <PanelBody title={__('Display Slicing', 'jankx')} initialOpen={false}>
-                    <TextControl
+                <Panel title={__('Display slicing', 'jankx')}>
+                    <Text
                         label={__('Render Offset', 'jankx')}
                         type="number"
                         value={renderOffset}
                         onChange={(value) => setAttributes({ renderOffset: parseInt(value) || 0 })}
                         help={__('Skip first N posts from the result set (useful for breaking main query into multiple layouts)', 'jankx')}
                     />
-                    <TextControl
+                    <Text
                         label={__('Render Limit', 'jankx')}
                         type="number"
                         value={renderLimit}
                         onChange={(value) => setAttributes({ renderLimit: parseInt(value) || 0 })}
                         help={__('Only render N posts from the result set. Set to 0 to show all.', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
                 {/* Query Parameters - Only show for custom preset */}
                 {queryPreset === 'custom' ? (
-                    <PanelBody title={__('Query Parameters', 'jankx')} initialOpen={false}>
-                        <RangeControl
+                    <Panel title={__('Query Parameters', 'jankx')} >
+                        <Range
                             label={__('Offset', 'jankx')}
                             value={offset}
                             onChange={(value) => setAttributes({ offset: value || 0 })}
@@ -1376,7 +1320,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         {/* Meta Key for meta_value ordering */}
                         {(orderBy === 'meta_value' || orderBy === 'meta_value_num') ? (
                             <>
-                                <TextControl
+                                <Text
                                     label={__('Meta Key', 'jankx')}
                                     value={metaKey}
                                     onChange={(value) => setAttributes({ metaKey: value })}
@@ -1384,7 +1328,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     placeholder={__('Example: price, views, rating', 'jankx')}
                                 />
                                 {orderBy === 'meta_value' ? (
-                                    <SelectControl
+                                    <Select
                                         label={__('Meta Type', 'jankx')}
                                         value={metaType}
                                         options={window.jankxQueryOptions?.metaTypes || [
@@ -1397,13 +1341,13 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 ) : null}
                             </>
                         ) : null}
-                    </PanelBody>
+                    </Panel>
                 ) : null}
 
                 {/* Advanced Query Parameters - Only show for custom preset */}
                 {queryPreset === 'custom' ? (
-                    <PanelBody title={__('🔧 Advanced Query Parameters', 'jankx')} initialOpen={false}>
-                        <TextControl
+                    <Panel title={__('Advanced query parameters', 'jankx')}>
+                        <Text
                             label={__('Query ID', 'jankx')}
                             value={customQueryId}
                             onChange={(value) => setAttributes({ customQueryId: value })}
@@ -1411,7 +1355,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             placeholder={__('Example: featured-posts, sidebar-posts', 'jankx')}
                         />
 
-                        <BaseControl
+                        <Field
                             label={__('Post Status', 'jankx')}
                             help={__('Post status to fetch (default: publish)', 'jankx')}
                         >
@@ -1420,9 +1364,9 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 suggestions={['publish', 'pending', 'draft', 'auto-draft', 'future', 'private', 'inherit', 'trash', 'any']}
                                 onChange={(tokens) => setAttributes({ postStatus: normalizeTokens(tokens as TokenLike[]) })}
                             />
-                        </BaseControl>
+                        </Field>
 
-                        <TextControl
+                        <Text
                             label={__('Post Parent ID', 'jankx')}
                             type="number"
                             value={postParent}
@@ -1430,7 +1374,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             help={__('Filter posts by parent ID (0 = all)', 'jankx')}
                         />
 
-                        <TextControl
+                        <Text
                             label={__('Post Parent IDs (Include)', 'jankx')}
                             value={postParentIn.join(', ')}
                             onChange={(value) => {
@@ -1441,7 +1385,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             placeholder={__('Example: 1, 2, 3', 'jankx')}
                         />
 
-                        <TextControl
+                        <Text
                             label={__('Post Parent IDs (Exclude)', 'jankx')}
                             value={postParentNotIn.join(', ')}
                             onChange={(value) => {
@@ -1451,26 +1395,26 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             help={__('Exclude posts with parents in this list', 'jankx')}
                             placeholder={__('Example: 4, 5, 6', 'jankx')}
                         />
-                    </PanelBody>
+                    </Panel>
                 ) : null}
 
                 {/* Keyword Search Filter - Only show for custom preset */}
                 {queryPreset === 'custom' ? (
-                    <PanelBody title={__('🔍 Keyword Search', 'jankx')} initialOpen={false}>
-                        <TextControl
+                    <Panel title={__('🔍 Keyword Search', 'jankx')} >
+                        <Text
                             label={__('Search Keyword', 'jankx')}
                             value={keyword}
                             onChange={(value) => setAttributes({ keyword: value })}
                             help={__('Search by title, content, excerpt', 'jankx')}
                             placeholder={__('Enter keyword...', 'jankx')}
                         />
-                    </PanelBody>
+                    </Panel>
                 ) : null}
 
                 {/* Author Filters - Only show for custom preset */}
                 {queryPreset === 'custom' && authors.length > 0 ? (
-                    <PanelBody title={__('👤 Author Filters', 'jankx')} initialOpen={false}>
-                        <BaseControl
+                    <Panel title={__('Author filters', 'jankx')} >
+                        <Field
                             label={__('Authors (Include)', 'jankx')}
                             help={__('Only display posts from these authors', 'jankx')}
                         >
@@ -1488,8 +1432,8 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     setAttributes({ authorIn: selectedIds });
                                 }}
                             />
-                        </BaseControl>
-                        <BaseControl
+                        </Field>
+                        <Field
                             label={__('Authors (Exclude)', 'jankx')}
                             help={__('Exclude posts from these authors', 'jankx')}
                         >
@@ -1507,14 +1451,14 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     setAttributes({ authorNotIn: selectedIds });
                                 }}
                             />
-                        </BaseControl>
-                    </PanelBody>
+                        </Field>
+                    </Panel>
                 ) : null}
 
                 {/* Post ID Filters - Only show for custom preset */}
                 {queryPreset === 'custom' ? (
-                    <PanelBody title={__('🔢 Post ID Filters', 'jankx')} initialOpen={false}>
-                        <TextControl
+                    <Panel title={__('🔢 Post ID Filters', 'jankx')} >
+                        <Text
                             label={__('Post IDs (Include)', 'jankx')}
                             value={postIn.join(', ')}
                             onChange={(value) => {
@@ -1524,7 +1468,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             help={__('Only display posts with these IDs (comma separated)', 'jankx')}
                             placeholder={__('Example: 1, 2, 3', 'jankx')}
                         />
-                        <TextControl
+                        <Text
                             label={__('Post IDs (Exclude)', 'jankx')}
                             value={postNotIn.join(', ')}
                             onChange={(value) => {
@@ -1534,12 +1478,12 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             help={__('Exclude posts with these IDs (comma separated)', 'jankx')}
                             placeholder={__('Example: 4, 5, 6', 'jankx')}
                         />
-                    </PanelBody>
+                    </Panel>
                 ) : null}
 
                 {/* Meta Query Filters - Only show for custom preset */}
                 {queryPreset === 'custom' ? (
-                    <PanelBody title={__('⚙️ Meta Query Filters', 'jankx')} initialOpen={false}>
+                    <Panel title={__('⚙️ Meta Query Filters', 'jankx')} >
                         <Button
                             variant="primary"
                             onClick={() => {
@@ -1556,8 +1500,8 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         </Button>
 
                         {metaQuery.map((mq, index) => (
-                            <div key={index} style={{ marginTop: '15px', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', backgroundColor: '#f9f9f9' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                            <div key={index} className="jankx-inline-box">
+                                <div className="jankx-inline-box__head">
                                     <strong>{__('Meta Query', 'jankx')} #{index + 1}</strong>
                                     <Button
                                         isDestructive
@@ -1571,7 +1515,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     </Button>
                                 </div>
 
-                                <TextControl
+                                <Text
                                     label={__('Meta Key', 'jankx')}
                                     value={mq.key}
                                     onChange={(value) => {
@@ -1589,7 +1533,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     placeholder={__('Example: price, rating, views', 'jankx')}
                                 />
 
-                                <SelectControl
+                                <Select
                                     label={__('Compare', 'jankx')}
                                     value={mq.compare}
                                     options={[
@@ -1621,7 +1565,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
 
                                 {!['EXISTS', 'NOT EXISTS'].includes(mq.compare) ? (
-                                    <TextControl
+                                    <Text
                                         label={__('Value', 'jankx')}
                                         value={mq.value}
                                         onChange={(value) => {
@@ -1640,7 +1584,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                     />
                                 ) : null}
 
-                                <SelectControl
+                                <Select
                                     label={__('Type (Optional)', 'jankx')}
                                     value={mq.type || ''}
                                     options={[
@@ -1675,7 +1619,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             </div>
                         ))}
-                    </PanelBody>
+                    </Panel>
                 ) : null}
 
                 {/* Taxonomy Filters - Only show for custom preset */}
@@ -1687,7 +1631,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     const terms = taxonomyTerms[taxonomy.slug];
 
                     return (
-                        <PanelBody
+                        <Panel
                             key={taxonomy.slug}
                             title={`🏷️ ${taxonomy.name}`}
                             initialOpen={hasQuery}
@@ -1717,7 +1661,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             ) : (
                                 currentQuery ? (
                                     <>
-                                        <SelectControl
+                                        <Select
                                             label={__('Operator', 'jankx')}
                                             value={currentQuery.operator}
                                             options={[
@@ -1747,7 +1691,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                         {!['EXISTS', 'NOT EXISTS', 'CURRENT_QUERIED_OBJECT'].includes(currentQuery.operator) ? (
                                             <>
                                                 {terms ? (
-                                                    <BaseControl
+                                                    <Field
                                                         label={__('Select Terms', 'jankx')}
                                                         help={__('Select terms from dropdown', 'jankx')}
                                                     >
@@ -1777,7 +1721,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                                                 setAttributes({ taxQuery: newTaxQuery });
                                                             }}
                                                         />
-                                                    </BaseControl>
+                                                    </Field>
                                                 ) : (
                                                     <Spinner />
                                                 )}
@@ -1785,28 +1729,28 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                         ) : null}
 
                                         <Button
-                                            isDestructive
                                             variant="secondary"
+                                            isDestructive
                                             onClick={() => {
                                                 const newTaxQuery = taxQuery.filter((_, i) => i !== existingQueryIndex);
                                                 setAttributes({ taxQuery: newTaxQuery });
                                             }}
-                                            style={{ marginTop: '10px' }}
+                                            className="jankx-inline-box__action"
                                         >
                                             {__('Remove Filter', 'jankx')}
                                         </Button>
                                     </>
                                 ) : null
                             )}
-                        </PanelBody>
+                        </Panel>
                     );
                 }) : null}
 
                 {/* Display Options */}
-                <PanelBody title={__('Display Options', 'jankx')} initialOpen={false}>
+                <Panel title={__('Display Options', 'jankx')} >
                     {supportedOptions.includes('showFeaturedImage') && (
                         <>
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Featured Image', 'jankx')}
                                 checked={showFeaturedImage}
                                 onChange={(value) => setAttributes({ showFeaturedImage: value })}
@@ -1814,7 +1758,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             />
                             {showFeaturedImage && (
                                 <>
-                                    <SelectControl
+                                    <Select
                                         label={__('Thumbnail Position', 'jankx')}
                                         value={thumbnailPosition}
                                         options={[
@@ -1827,9 +1771,9 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                         help={__('Position of the featured image relative to content', 'jankx')}
                                     />
                                     {isCustomImageRatio ? (
-                                        <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginBottom: '1em' }}>
-                                            <div style={{ flex: 1 }}>
-                                                <SelectControl
+                                        <div className="jankx-columns-row">
+                                            <div className="jankx-columns-row__col">
+                                                <Select
                                                     label={__('Image Ratio', 'jankx')}
                                                     value={imageRatioSelectValue}
                                                     options={[
@@ -1851,8 +1795,8 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                                     }}
                                                 />
                                             </div>
-                                            <div style={{ flex: 1 }}>
-                                                <TextControl
+                                            <div className="jankx-columns-row__col">
+                                                <Text
                                                     label={__('Custom Ratio', 'jankx')}
                                                     value={customImageRatioValue}
                                                     onChange={(value) => {
@@ -1866,7 +1810,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                             </div>
                                         </div>
                                     ) : (
-                                        <SelectControl
+                                        <Select
                                             label={__('Image Ratio', 'jankx')}
                                             value={imageRatioSelectValue}
                                             options={[
@@ -1895,7 +1839,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     )}
 
                     {supportedOptions.includes('showTitle') && (
-                        <ToggleControl
+                        <Toggle
                             label={__('Show Title', 'jankx')}
                             checked={showTitle}
                             onChange={(value) => setAttributes({ showTitle: value })}
@@ -1905,14 +1849,14 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {!isProduct && supportedOptions.includes('showExcerpt') && (
                         <>
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Excerpt', 'jankx')}
                                 checked={showExcerpt}
                                 onChange={(value) => setAttributes({ showExcerpt: value })}
                                 disabled={readOnlyOptions.includes('showExcerpt')}
                             />
                             {showExcerpt && (
-                                <RangeControl
+                                <Range
                                     label={__('Excerpt Length', 'jankx')}
                                     value={excerptLength}
                                     onChange={(value) => setAttributes({ excerptLength: value || 55 })}
@@ -1925,7 +1869,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     )}
 
                     {!isProduct && supportedOptions.includes('showDate') && (
-                        <ToggleControl
+                        <Toggle
                             label={__('Show Date', 'jankx')}
                             checked={showDate}
                             onChange={(value) => setAttributes({ showDate: value })}
@@ -1934,7 +1878,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     )}
 
                     {supportedOptions.includes('showAuthor') && (
-                        <ToggleControl
+                        <Toggle
                             label={__('Show Author', 'jankx')}
                             checked={showAuthor}
                             onChange={(value) => setAttributes({ showAuthor: value })}
@@ -1944,17 +1888,17 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {hasCommerceFeatures && (
                         <>
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Price', 'jankx')}
                                 checked={showPrice}
                                 onChange={(value) => setAttributes({ showPrice: value })}
                             />
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Add To Cart Button', 'jankx')}
                                 checked={showAddToCart}
                                 onChange={(value) => setAttributes({ showAddToCart: value })}
                             />
-                            <ToggleControl
+                            <Toggle
                                 label={__('Show Rating', 'jankx')}
                                 checked={showRating}
                                 onChange={(value) => setAttributes({ showRating: value })}
@@ -1962,7 +1906,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         </>
                     )}
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Enable Pagination', 'jankx')}
                         checked={enablePagination}
                         onChange={(value) => setAttributes({ enablePagination: value })}
@@ -1971,7 +1915,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
                     {enablePagination ? (
                         <>
-                            <SelectControl
+                            <Select
                                 label={__('Pagination Style', 'jankx')}
                                 value={paginationStyle}
                                 options={[
@@ -1984,7 +1928,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 help={__('Choose pagination display style', 'jankx')}
                             />
 
-                            <SelectControl
+                            <Select
                                 label={__('Pagination Alignment', 'jankx')}
                                 value={paginationAlignment}
                                 options={[
@@ -1997,7 +1941,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             />
 
                             {paginationStyle === 'numbers' ? (
-                                <ToggleControl
+                                <Toggle
                                     label={__('Show All Page Numbers', 'jankx')}
                                     checked={showPaginationNumbers}
                                     onChange={(value) => setAttributes({ showPaginationNumbers: value })}
@@ -2005,7 +1949,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 />
                             ) : null}
 
-                            <TextControl
+                            <Text
                                 label={__('Previous Button Text', 'jankx')}
                                 value={paginationPrevText}
                                 onChange={(value) => setAttributes({ paginationPrevText: value })}
@@ -2013,7 +1957,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                 placeholder={__('Example: « Previous or <svg>...</svg>', 'jankx')}
                             />
 
-                            <TextControl
+                            <Text
                                 label={__('Next Button Text', 'jankx')}
                                 value={paginationNextText}
                                 onChange={(value) => setAttributes({ paginationNextText: value })}
@@ -2022,23 +1966,13 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             />
                         </>
                     ) : null}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 {!hasTemplateBlock ? (
-                    <div style={{
-                        padding: '1rem',
-                        border: '2px dashed #0073aa',
-                        borderRadius: '4px',
-                        backgroundColor: '#f0f6fc',
-                    }}>
-                        <div style={{
-                            fontSize: '0.85rem',
-                            color: '#0073aa',
-                            marginBottom: '0.75rem',
-                            fontWeight: '600',
-                        }}>
+                    <div className="jankx-template-empty">
+                        <div className="jankx-template-empty__title">
                             {__('Add Dynamic Data Template to define item layout', 'jankx')}
                         </div>
                         <InnerBlocks

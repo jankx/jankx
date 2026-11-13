@@ -1,20 +1,12 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, InnerBlocks } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    RangeControl,
-    ToggleControl,
-    TextControl,
-    FormTokenField,
-    BaseControl,
-    Spinner,
-    Button,
-} from '@wordpress/components';
-import * as WPComponents from '@wordpress/components';
-// Fallback for WP 7.1 where UnitControl moved to experimental
-const UnitControl: any =
-    (WPComponents as any).UnitControl || (WPComponents as any).__experimentalUnitControl || TextControl;
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
+import { FormTokenField, Spinner } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import Field from '../../shared/ui/Field';
+import { Range, Select, Text, Toggle, Unit } from '../../shared/ui/controls';
+import MinHeightField from '../../shared/ui/MinHeightField';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import { useState, useMemo, useEffect } from '@wordpress/element';
@@ -190,7 +182,6 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
     const setAttr = (key: string, value: unknown) => setAttributes({ [key]: value } as Record<string, unknown>);
 
     // Responsive Min Height state - must be at top level (Rules of Hooks)
-    const [minHeightDevice, setMinHeightDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
     const publicTaxonomies: TaxonomyItem[] = Array.isArray((window as any).jankxPublicTaxonomies)
         ? (window as any).jankxPublicTaxonomies
@@ -330,7 +321,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         switch (setting.type) {
             case 'text':
                 return (
-                    <TextControl
+                    <Text
                         {...commonProps}
                         value={(attributes as any)[setting.name!] || setting.default || ''}
                         onChange={(value) => setAttributes({ [setting.name!]: value })}
@@ -338,7 +329,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                 );
             case 'number':
                 return (
-                    <TextControl
+                    <Text
                         {...commonProps}
                         type="number"
                         value={(attributes as any)[setting.name!] || setting.default || ''}
@@ -347,7 +338,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                 );
             case 'range':
                 return (
-                    <RangeControl
+                    <Range
                         {...commonProps}
                         value={(attributes as any)[setting.name!] || setting.default}
                         onChange={(value) => setAttributes({ [setting.name!]: value })}
@@ -358,7 +349,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                 );
             case 'toggle':
                 return (
-                    <ToggleControl
+                    <Toggle
                         {...commonProps}
                         checked={(attributes as any)[setting.name!] ?? setting.default}
                         onChange={(value) => setAttributes({ [setting.name!]: value })}
@@ -366,7 +357,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                 );
             case 'select':
                 return (
-                    <SelectControl
+                    <Select
                         {...commonProps}
                         value={(attributes as any)[setting.name!] || setting.default}
                         options={setting.options || []}
@@ -375,11 +366,11 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                 );
             case 'panel':
                 return (
-                    <PanelBody title={setting.title} initialOpen={setting.initialOpen} key={index}>
+                    <Panel title={setting.title} defaultOpen={setting.initialOpen} key={index}>
                         {setting.controls?.map((childSetting, childIndex) =>
                             renderSettingsControl(childSetting, childIndex)
                         )}
-                    </PanelBody>
+                    </Panel>
                 );
             default:
                 return null;
@@ -398,6 +389,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             `columns-mobile-${columnsMobile}`,
             itemsWrapperClass,
             className,
+            useBlockUi(),
         ].filter(Boolean).join(' ') || undefined,
         style: editorStyle,
         'data-layout': resolvedLayout,
@@ -417,9 +409,9 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Term Query', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Query', 'jankx')} defaultOpen>
+                    <Select
                         label={__('Taxonomy', 'jankx')}
                         value={taxonomy}
                         options={taxonomyOptions}
@@ -435,9 +427,9 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     />
 
                     {termsResolved && !terms && (
-                        <BaseControl>
+                        <Field>
                             <Spinner />
-                        </BaseControl>
+                        </Field>
                     )}
 
                     <FormTokenField
@@ -458,7 +450,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         __experimentalShowHowTo={false}
                     />
 
-                    <TextControl
+                    <Text
                         label={__('Parent term ID', 'jankx')}
                         type="number"
                         value={termParent || ''}
@@ -466,19 +458,19 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         help={__('Show only direct children of this term (0 = all).', 'jankx')}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Hide empty terms', 'jankx')}
                         checked={hideEmpty}
                         onChange={(value) => setAttr('hideEmpty', value)}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Show term count', 'jankx')}
                         checked={showTermCount}
                         onChange={(value) => setAttr('showTermCount', value)}
                     />
 
-                    <RangeControl
+                    <Range
                         label={__('Number of terms', 'jankx')}
                         value={postsPerPage}
                         onChange={(value) => setAttr('postsPerPage', value || 10)}
@@ -486,7 +478,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         max={100}
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Order by', 'jankx')}
                         value={orderBy}
                         options={[
@@ -499,7 +491,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         onChange={(value) => setAttr('orderBy', value)}
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Order', 'jankx')}
                         value={order}
                         options={[
@@ -509,15 +501,15 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         onChange={(value) => setAttr('order', value)}
                     />
 
-                    <TextControl
+                    <Text
                         label={__('Keyword', 'jankx')}
                         value={keyword}
                         onChange={(value) => setAttr('keyword', value)}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Layout', 'jankx')} initialOpen={false}>
-                    <SelectControl
+                <Panel title={__('Layout', 'jankx')} initialOpen={false}>
+                    <Select
                         label={__('Layout', 'jankx')}
                         value={resolvedLayout}
                         options={layoutOptions}
@@ -525,23 +517,23 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     />
 
                     {['grid', 'card', 'masonry', 'carousel'].includes(resolvedLayout) && (
-                        <BaseControl label={__('Columns', 'jankx')}>
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                                <RangeControl
+                        <Field label={__('Columns', 'jankx')}>
+                            <div className="jankx-columns-row">
+                                <Range
                                     label={__('Desktop', 'jankx')}
                                     value={columns}
                                     onChange={(value) => setAttr('columns', value || 1)}
                                     min={1}
                                     max={6}
                                 />
-                                <RangeControl
+                                <Range
                                     label={__('Tablet', 'jankx')}
                                     value={columnsTablet}
                                     onChange={(value) => setAttr('columnsTablet', value || 1)}
                                     min={1}
                                     max={4}
                                 />
-                                <RangeControl
+                                <Range
                                     label={__('Mobile', 'jankx')}
                                     value={columnsMobile}
                                     onChange={(value) => setAttr('columnsMobile', value || 1)}
@@ -549,55 +541,21 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                                     max={2}
                                 />
                             </div>
-                        </BaseControl>
+                        </Field>
                     )}
 
-                    <RangeControl
-                        label={__('Space Between', 'jankx')}
+                    <Range
+                        label={__('Space between', 'jankx')}
                         value={spaceBetween}
                         onChange={(value) => setAttr('spaceBetween', value || 0)}
                         min={0}
                         max={100}
                     />
                     {/* Responsive Min Height */}
-                    {(() => {
-                        const minHeightValues = (attributes as any).minHeight || { desktop: '', tablet: '', mobile: '' };
-                        const units = [
-                            { value: 'px', label: 'px' },
-                            { value: 'vh', label: 'vh' },
-                            { value: '%', label: '%' },
-                        ];
-                        return (
-                            <div style={{ marginBottom: '16px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                    <label style={{ fontSize: '13px', fontWeight: '500' }}>{__('Min Height', 'jankx')}</label>
-                                    <div style={{ display: 'flex', gap: '2px', background: '#f0f0f0', borderRadius: '4px', padding: '2px' }}>
-                                        {(['desktop', 'tablet', 'mobile'] as const).map((device) => (
-                                            <Button
-                                                key={device}
-                                                isPressed={minHeightDevice === device}
-                                                onClick={() => setMinHeightDevice(device)}
-                                                variant={minHeightDevice === device ? 'primary' : 'secondary'}
-                                                size="small"
-                                                title={device.charAt(0).toUpperCase() + device.slice(1)}
-                                            >
-                                                {device === 'desktop' ? '🖥️' : '📱'}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </div>
-                                <UnitControl
-                                    value={minHeightValues[minHeightDevice] || ''}
-                                    onChange={(value: string | undefined) => setAttr('minHeight', {
-                                        ...minHeightValues,
-                                        [minHeightDevice]: value
-                                    })}
-                                    units={units}
-                                    help={__('Set minimum height for the wrapper', 'jankx')}
-                                />
-                            </div>
-                        );
-                    })()}
+                    <MinHeightField
+                        values={minHeightValues}
+                        onChange={(next) => setAttr('minHeight', next)}
+                    />
 
                     {/* Featured Image Ratio */}
                     {(() => {
@@ -618,7 +576,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                         return isCustom ? (
                             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginBottom: '1em' }}>
                                 <div style={{ flex: 1 }}>
-                                    <SelectControl
+                                    <Select
                                         label={__('Image Ratio', 'jankx')}
                                         value={selectValue}
                                         options={ratioOptions}
@@ -626,7 +584,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                                     />
                                 </div>
                                 <div style={{ flex: 1 }}>
-                                    <TextControl
+                                    <Text
                                         label={__('Custom Ratio', 'jankx')}
                                         value={currentRatio}
                                         onChange={(value: string) => {
@@ -640,7 +598,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                                 </div>
                             </div>
                         ) : (
-                            <SelectControl
+                            <Select
                                 label={__('Image Ratio', 'jankx')}
                                 value={selectValue}
                                 options={ratioOptions}
@@ -654,28 +612,28 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     {settingsDefinition
                         .filter((setting) => setting.type !== 'panel')
                         .map((setting, index) => renderSettingsControl(setting, index))}
-                </PanelBody>
+                </Panel>
 
                 {/* Layout Specific Panels (Dynamic) */}
                 {settingsDefinition
                     .filter((setting) => setting.type === 'panel')
                     .map((setting, index) => renderSettingsControl(setting, index))}
 
-                <PanelBody title={__('Empty State', 'jankx')} initialOpen={false}>
-                    <ToggleControl
+                <Panel title={__('Empty State', 'jankx')} initialOpen={false}>
+                    <Toggle
                         label={__('Show empty message', 'jankx')}
                         checked={showEmptyMessage}
                         onChange={(value) => setAttr('showEmptyMessage', value)}
                     />
                     {showEmptyMessage && (
-                        <TextControl
+                        <Text
                             label={__('Empty message', 'jankx')}
                             value={emptyMessage}
                             onChange={(value) => setAttr('emptyMessage', value)}
                         />
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <InnerBlocks

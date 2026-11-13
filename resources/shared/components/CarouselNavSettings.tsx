@@ -1,15 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import {
-	BaseControl,
-	Button,
-	ColorPalette,
-	RangeControl,
-	SelectControl,
-	TextareaControl,
-	TextControl,
-} from '@wordpress/components';
+import { BaseControl, Button, TextareaControl, TextControl } from '@wordpress/components';
 import type { CSSProperties } from 'react';
+import ColorField from '../ui/ColorField';
+import { Hint } from '../ui/Typography';
+import { Range, Select } from '../ui/controls';
 
 export type NavSide = 'prev' | 'next';
 
@@ -231,7 +226,7 @@ function IconPicker( {
 		.replace( /(^-|-$)/g, '' );
 
 	return (
-		<BaseControl label={ label } id={ `jankx-carousel-nav-${ slug }` }>
+		<BaseControl label={ label } id={ `jankx-carousel-nav-${ slug }` } __nextHasNoMarginBottom>
 			{ navIconType === 'image' && (
 				<div style={ { display: 'flex', gap: '8px', alignItems: 'center' } }>
 					<MediaUploadCheck>
@@ -307,12 +302,7 @@ function IconPicker( {
 				/>
 			) }
 			{ navIconType === 'arrow' && (
-				<p
-					className="components-base-control__help"
-					style={ { marginTop: 0 } }
-				>
-					{ __( 'Uses the default chevron arrow.', 'jankx' ) }
-				</p>
+				<Hint>{ __( 'Uses the default chevron arrow.', 'jankx' ) }</Hint>
 			) }
 		</BaseControl>
 	);
@@ -331,7 +321,7 @@ export function NavIconSettings( {
 
 	return (
 		<>
-			<SelectControl
+			<Select
 				label={ __( 'Icon type', 'jankx' ) }
 				value={ navIconType }
 				options={ [
@@ -358,7 +348,7 @@ export function NavIconSettings( {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 			/>
-			<RangeControl
+			<Range
 				label={ __( 'Icon size', 'jankx' ) }
 				value={ navIconSize }
 				onChange={ ( value?: number ) =>
@@ -367,26 +357,13 @@ export function NavIconSettings( {
 				min={ 12 }
 				max={ 96 }
 			/>
-			<BaseControl
+			<ColorField
 				label={ __( 'Icon color', 'jankx' ) }
-				id="jankx-carousel-nav-icon-color"
-			>
-				<ColorPalette
-					value={ navIconColor || undefined }
-					onChange={ ( color?: string ) =>
-						setAttributes( { navIconColor: color || '' } )
-					}
-				/>
-				{ navIconColor && (
-					<Button
-						variant="tertiary"
-						isDestructive
-						onClick={ () => setAttributes( { navIconColor: '' } ) }
-					>
-						{ __( 'Reset', 'jankx' ) }
-					</Button>
-				) }
-			</BaseControl>
+				value={ navIconColor || undefined }
+				onChange={ ( color?: string ) =>
+					setAttributes( { navIconColor: color || '' } )
+				}
+			/>
 		</>
 	);
 }
@@ -408,7 +385,7 @@ export function NavButtonStyleSettings( {
 
 	return (
 		<>
-			<RangeControl
+			<Range
 				label={ __( 'Button width', 'jankx' ) }
 				value={ navBtnWidth }
 				onChange={ ( value?: number ) =>
@@ -417,7 +394,7 @@ export function NavButtonStyleSettings( {
 				min={ 20 }
 				max={ 100 }
 			/>
-			<RangeControl
+			<Range
 				label={ __( 'Button height', 'jankx' ) }
 				value={ navBtnHeight }
 				onChange={ ( value?: number ) =>
@@ -426,7 +403,7 @@ export function NavButtonStyleSettings( {
 				min={ 20 }
 				max={ 100 }
 			/>
-			<RangeControl
+			<Range
 				label={ __( 'Border radius', 'jankx' ) }
 				value={ navBtnBorderRadius }
 				onChange={ ( value?: number ) =>
@@ -439,26 +416,13 @@ export function NavButtonStyleSettings( {
 				max={ 50 }
 				help={ __( 'Use 50 for a circle, 0 for square corners.', 'jankx' ) }
 			/>
-			<BaseControl
+			<ColorField
 				label={ __( 'Button background', 'jankx' ) }
-				id="jankx-carousel-nav-btn-bg"
-			>
-				<ColorPalette
-					value={ navBtnBgColor || undefined }
-					onChange={ ( color?: string ) =>
-						setAttributes( { navBtnBgColor: color || '' } )
-					}
-				/>
-				{ navBtnBgColor && (
-					<Button
-						variant="tertiary"
-						isDestructive
-						onClick={ () => setAttributes( { navBtnBgColor: '' } ) }
-					>
-						{ __( 'Reset', 'jankx' ) }
-					</Button>
-				) }
-			</BaseControl>
+				value={ navBtnBgColor || undefined }
+				onChange={ ( color?: string ) =>
+					setAttributes( { navBtnBgColor: color || '' } )
+				}
+			/>
 		</>
 	);
 }

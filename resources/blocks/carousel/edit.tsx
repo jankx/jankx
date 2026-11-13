@@ -1,20 +1,18 @@
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
-	InspectorControls,
 	useInnerBlocksProps,
 	MediaUpload,
 	MediaUploadCheck,
 	InnerBlocks,
 } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	RangeControl,
-	ToggleControl,
-	SelectControl,
-	Button,
-	ColorPicker,
-} from '@wordpress/components';
+import { Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { createBlock } from '@wordpress/blocks';
 import { useSelect, dispatch } from '@wordpress/data';
 import { useState, useEffect, useRef, useMemo } from '@wordpress/element';
@@ -242,6 +240,7 @@ export default function Edit({
 			arrowsPosition !== 'inside'
 				? `carousel-arrows-position-${arrowsPosition}`
 				: '',
+			useBlockUi(),
 		]
 			.filter(Boolean)
 			.join(' '),
@@ -295,9 +294,9 @@ export default function Edit({
 
 	return (
 		<div {...blockProps}>
-			<InspectorControls>
-				<PanelBody title={__('Content', 'jankx')} initialOpen={true}>
-					<SelectControl
+			<Inspector>
+				<Panel title={__('Content', 'jankx')} initialOpen={true}>
+					<Select
 						label={__('Content type', 'jankx')}
 						value={contentMode}
 						options={[
@@ -339,31 +338,28 @@ export default function Edit({
 								render={({ open }: { open: () => void }) => (
 									<Button
 										variant="primary"
+										className="jankx-carousel__select-images"
 										onClick={open}
-										style={{
-											width: '100%',
-											marginTop: '10px',
-										}}
 									>
 										{galleryImages.length > 0
-											? __('Change Images', 'jankx')
-											: __('Select Images', 'jankx')}
+											? __('Change images', 'jankx')
+											: __('Select images', 'jankx')}
 									</Button>
 								)}
 							/>
 						</MediaUploadCheck>
 					)}
-				</PanelBody>
+				</Panel>
 
 				{contentMode === 'slides' && (
-					<PanelBody title={__('Slides', 'jankx')} initialOpen={true}>
+					<Panel title={__('Slides', 'jankx')} defaultOpen>
 						{slides.length === 0 ? (
-							<p className="components-base-control__help">
+							<Hint>
 								{__(
 									'No slides yet — add the first one below.',
 									'jankx'
 								)}
-							</p>
+							</Hint>
 						) : (
 							<ul className="jx-carousel-slide-list">
 								{slides.map((slide: any, index: number) => (
@@ -422,24 +418,21 @@ export default function Edit({
 						)}
 						<Button
 							variant="primary"
+							className="jankx-carousel__add-slide"
 							onClick={addSlide}
-							style={{ width: '100%', marginTop: '10px' }}
 						>
 							{__('Add slide', 'jankx')}
 						</Button>
-					</PanelBody>
+					</Panel>
 				)}
 
-				<PanelBody
-					title={__('Slider settings', 'jankx')}
-					initialOpen={true}
-				>
+				<Panel title={__('Slider settings', 'jankx')} defaultOpen>
 					{styleVariation === 'carousel' ||
 					styleVariation === 'testimonial' ? (
 						<>
-							<RangeControl
+							<Range
 								label={__(
-									'Slides Per View (Desktop)',
+									'Slides per view (desktop)',
 									'jankx'
 								)}
 								value={slidesPerView}
@@ -454,8 +447,8 @@ export default function Edit({
 									'jankx'
 								)}
 							/>
-							<RangeControl
-								label={__('Slides Per View (Tablet)', 'jankx')}
+							<Range
+								label={__('Slides per view (tablet)', 'jankx')}
 								value={slidesPerViewTablet}
 								onChange={(val: number) =>
 									setAttributes({ slidesPerViewTablet: val })
@@ -468,8 +461,8 @@ export default function Edit({
 									'jankx'
 								)}
 							/>
-							<RangeControl
-								label={__('Slides Per View (Mobile)', 'jankx')}
+							<Range
+								label={__('Slides per view (mobile)', 'jankx')}
 								value={slidesPerViewMobile}
 								onChange={(val: number) =>
 									setAttributes({ slidesPerViewMobile: val })
@@ -484,7 +477,7 @@ export default function Edit({
 							/>
 						</>
 					) : (
-						<RangeControl
+						<Range
 							label={__('Slides Per View', 'jankx')}
 							value={slidesPerView}
 							onChange={(val: number) =>
@@ -496,7 +489,7 @@ export default function Edit({
 						/>
 					)}
 
-					<RangeControl
+					<Range
 						label={__('Space Between (px)', 'jankx')}
 						value={spaceBetween}
 						onChange={(val: number) =>
@@ -507,7 +500,7 @@ export default function Edit({
 						step={10}
 					/>
 
-					<RangeControl
+					<Range
 						label={__('Speed (ms)', 'jankx')}
 						value={speed}
 						onChange={(val: number) =>
@@ -518,7 +511,7 @@ export default function Edit({
 						step={100}
 					/>
 
-					<RangeControl
+					<Range
 						label={__('Height (px)', 'jankx')}
 						value={height}
 						onChange={(val?: number) =>
@@ -533,7 +526,7 @@ export default function Edit({
 						)}
 					/>
 
-					<RangeControl
+					<Range
 						label={__('Min Height (px)', 'jankx')}
 						value={minHeight}
 						onChange={(val?: number) =>
@@ -544,7 +537,7 @@ export default function Edit({
 						step={50}
 						help={__('Minimum height on mobile devices', 'jankx')}
 					/>
-					<ToggleControl
+					<Toggle
 						label={__('Fit Viewport (Minus Header)', 'jankx')}
 						checked={!!fitViewportMinusHeader}
 						onChange={(val: boolean) =>
@@ -556,7 +549,7 @@ export default function Edit({
 						)}
 					/>
 
-					<ToggleControl
+					<Toggle
 						label={__('Full Viewport Height (100vh)', 'jankx')}
 						checked={!!fullHeight}
 						onChange={(val: boolean) =>
@@ -568,7 +561,7 @@ export default function Edit({
 						)}
 					/>
 
-					<ToggleControl
+					<Toggle
 						label={__('Loop', 'jankx')}
 						checked={loop}
 						onChange={(val: boolean) =>
@@ -576,7 +569,7 @@ export default function Edit({
 						}
 					/>
 
-					<ToggleControl
+					<Toggle
 						label={__('Autoplay', 'jankx')}
 						checked={autoplay}
 						onChange={(val: boolean) =>
@@ -585,7 +578,7 @@ export default function Edit({
 					/>
 
 					{autoplay && (
-						<RangeControl
+						<Range
 							label={__('Autoplay Delay (ms)', 'jankx')}
 							value={autoplayDelay}
 							onChange={(val: number) =>
@@ -596,20 +589,20 @@ export default function Edit({
 							step={500}
 						/>
 					)}
-				</PanelBody>
+				</Panel>
 
-				<PanelBody
+				<Panel
 					title={__('Navigation', 'jankx')}
-					initialOpen={false}
+					
 				>
-					<ToggleControl
+					<Toggle
 						label={__('Show arrows', 'jankx')}
 						checked={navigation}
 						onChange={(val: boolean) =>
 							setAttributes({ navigation: val })
 						}
 					/>
-					<ToggleControl
+					<Toggle
 						label={__('Show pagination dots', 'jankx')}
 						checked={pagination}
 						onChange={(val: boolean) =>
@@ -619,7 +612,7 @@ export default function Edit({
 
 					{navigation && (
 						<>
-							<SelectControl
+							<Select
 								label={__('Arrows position', 'jankx')}
 								value={arrowsPosition}
 								options={[
@@ -645,7 +638,7 @@ export default function Edit({
 									})
 								}
 							/>
-							<ToggleControl
+							<Toggle
 								label={__('Always show arrows', 'jankx')}
 								help={__(
 									'Always keep buttons visible even when at the start or end of slides.',
@@ -670,16 +663,13 @@ export default function Edit({
 							/>
 						</>
 					)}
-				</PanelBody>
+				</Panel>
 
 				{(styleVariation === 'banner' ||
 					contentMode === 'gallery') && (
-					<PanelBody
-						title={__('Banner style', 'jankx')}
-						initialOpen={false}
-					>
-						<SelectControl
-							label={__('Banner Style', 'jankx')}
+					<Panel title={__('Banner style', 'jankx')}>
+						<Select
+							label={__('Banner style', 'jankx')}
 							value={bannerStyle}
 							options={[
 								{
@@ -704,47 +694,25 @@ export default function Edit({
 							}
 						/>
 
-						<div style={{ marginBottom: '16px' }}>
-							<label
-								style={{
-									display: 'block',
-									marginBottom: '8px',
-									fontWeight: 'bold',
-								}}
-							>
-								{__('Text Color', 'jankx')}
-							</label>
-							<ColorPicker
-								color={bannerTextColor || '#ffffff'}
-								onChange={(color: string) =>
-									setAttributes({ bannerTextColor: color })
-								}
-								enableAlpha={false}
-							/>
-						</div>
+						<ColorField
+							label={__('Text color', 'jankx')}
+							value={bannerTextColor || '#ffffff'}
+							onChange={(color?: string) =>
+								setAttributes({ bannerTextColor: color })
+							}
+						/>
 
-						<div style={{ marginBottom: '16px' }}>
-							<label
-								style={{
-									display: 'block',
-									marginBottom: '8px',
-									fontWeight: 'bold',
-								}}
-							>
-								{__('Background Color', 'jankx')}
-							</label>
-							<ColorPicker
-								color={bannerBackgroundColor || '#000000'}
-								onChange={(color: string) =>
-									setAttributes({
-										bannerBackgroundColor: color,
-									})
-								}
-								enableAlpha={false}
-							/>
-						</div>
+						<ColorField
+							label={__('Background color', 'jankx')}
+							value={bannerBackgroundColor || '#000000'}
+							onChange={(color?: string) =>
+								setAttributes({
+									bannerBackgroundColor: color,
+								})
+							}
+						/>
 
-						<RangeControl
+						<Range
 							label={__('Padding (px)', 'jankx')}
 							value={bannerPadding}
 							onChange={(val: number) =>
@@ -755,8 +723,8 @@ export default function Edit({
 							step={5}
 						/>
 
-						<RangeControl
-							label={__('Border Radius (px)', 'jankx')}
+						<Range
+							label={__('Border radius (px)', 'jankx')}
 							value={bannerBorderRadius}
 							onChange={(val: number) =>
 								setAttributes({ bannerBorderRadius: val })
@@ -766,8 +734,8 @@ export default function Edit({
 							step={1}
 						/>
 
-						<ToggleControl
-							label={__('Enable Gradient Overlay', 'jankx')}
+						<Toggle
+							label={__('Enable gradient overlay', 'jankx')}
 							checked={!!gradientOverlay}
 							onChange={(val: boolean) =>
 								setAttributes({ gradientOverlay: val })
@@ -780,29 +748,18 @@ export default function Edit({
 
 						{gradientOverlay && (
 							<>
-								<div style={{ marginBottom: '16px' }}>
-									<label
-										style={{
-											display: 'block',
-											marginBottom: '8px',
-											fontWeight: 'bold',
-										}}
-									>
-										{__('Gradient Color', 'jankx')}
-									</label>
-									<ColorPicker
-										color={gradientColor || '#000000'}
-										onChange={(color: string) =>
-											setAttributes({
-												gradientColor: color,
-											})
-										}
-										enableAlpha={false}
-									/>
-								</div>
+								<ColorField
+									label={__('Gradient color', 'jankx')}
+									value={gradientColor || '#000000'}
+									onChange={(color?: string) =>
+										setAttributes({
+											gradientColor: color,
+										})
+									}
+								/>
 
-								<RangeControl
-									label={__('Gradient Opacity', 'jankx')}
+								<Range
+									label={__('Gradient opacity', 'jankx')}
 									value={gradientOpacity}
 									onChange={(val: number) =>
 										setAttributes({ gradientOpacity: val })
@@ -816,8 +773,8 @@ export default function Edit({
 									)}
 								/>
 
-								<RangeControl
-									label={__('Gradient Height (%)', 'jankx')}
+								<Range
+									label={__('Gradient height (%)', 'jankx')}
 									value={gradientHeight}
 									onChange={(val: number) =>
 										setAttributes({ gradientHeight: val })
@@ -832,9 +789,9 @@ export default function Edit({
 								/>
 							</>
 						)}
-					</PanelBody>
+					</Panel>
 				)}
-			</InspectorControls>
+			</Inspector>
 
 			<div className="embla">
 				{!hasInnerBlocks && (

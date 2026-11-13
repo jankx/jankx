@@ -228,5 +228,17 @@
  * Smart Breadcrumb Block - Editor Only Styles
  * Minimal - Editor = Frontend
  */
+.jankx-media-upload-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jankx-media-upload-preview__img {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
 
 /*# sourceMappingURL=index.css.map*/

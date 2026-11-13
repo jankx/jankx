@@ -1,12 +1,17 @@
 
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, Placeholder } from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
+import { Placeholder } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { __ } from '@wordpress/i18n';
 import { wordpress as wordpressIcon } from '@wordpress/icons';
 
 export default function Edit({ attributes, setAttributes }: any) {
     const blockProps = useBlockProps({
-        className: 'jankx-wordpress-legacy-editor'
+        className: useBlockUi('jankx-wordpress-legacy-editor')
     });
 
     const legacyOptions = [
@@ -20,26 +25,26 @@ export default function Edit({ attributes, setAttributes }: any) {
 
     return (
         <div {...blockProps}>
-            <InspectorControls>
-                <PanelBody title={__('Legacy Settings', 'jankx')}>
-                    <SelectControl
-                        label={__('Feature Type', 'jankx')}
+            <Inspector>
+                <Panel title={__('Legacy block', 'jankx')} defaultOpen>
+                    <Select
+                        label={__('Feature', 'jankx')}
                         value={attributes.legacyType}
                         options={legacyOptions}
                         onChange={(legacyType) => setAttributes({ legacyType })}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             {attributes.legacyType === 'none' ? (
                 <Placeholder
                     icon={wordpressIcon}
-                    label={__('WordPress Legacy', 'jankx')}
-                    instructions={__('Select a legacy feature to handle intelligently.', 'jankx')}
+                    label={__('WordPress legacy', 'jankx')}
+                    instructions={__('Choose a legacy feature to render here.', 'jankx')}
                 />
             ) : (
                 <div className="legacy-preview">
-                    <strong>{__('Legacy Feature:', 'jankx')}</strong> {attributes.legacyType}
+                    <strong>{__('Legacy feature:', 'jankx')}</strong> {attributes.legacyType}
                     <p style={{ fontSize: '12px', opacity: 0.7 }}>
                         {__('This will be rendered on the frontend using core WordPress functions without loading global style.css.', 'jankx')}
                     </p>

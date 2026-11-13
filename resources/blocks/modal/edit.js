@@ -4,22 +4,20 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import {
-    InspectorControls,
     useBlockProps,
     InnerBlocks,
     BlockControls,
     useInnerBlocksProps
 } from '@wordpress/block-editor';
 import {
-    PanelBody,
-    TextControl,
-    SelectControl,
-    ToggleControl,
-    RangeControl,
-    ColorPicker,
     Button,
     __experimentalBoxControl as BoxControl
 } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import {
     layout as icon,
     settings,
@@ -71,7 +69,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
     }, [modalId, clientId, setAttributes]);
 
     const blockProps = useBlockProps({
-        className: `wp-block-jankx-modal-wrapper ${isPreviewMode ? 'modal-preview' : ''}`,
+        className: `wp-block-jankx-modal-wrapper ${isPreviewMode ? 'modal-preview' : ''} ${useBlockUi()}`.trim(),
         'data-modal-id': generatedId,
         'data-close-on-overlay-click': closeOnOverlayClick,
         'data-close-on-escape': closeOnEscape,
@@ -125,7 +123,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
             case 'custom':
                 return (
                     <div className="wp-block-jankx-modal__custom-trigger">
-                        {customSelector || __('Custom Selector', 'jankx')}
+                        {customSelector || __('Custom selector', 'jankx')}
                     </div>
                 );
             default:
@@ -147,22 +145,22 @@ export default function Edit({ attributes, setAttributes, clientId }) {
                 </ToolbarGroup>
             </BlockControls>
 
-            <InspectorControls>
-                <PanelBody title={__('Trigger Settings', 'jankx')} initialOpen={true}>
-                    <SelectControl
-                        label={__('Trigger Type', 'jankx')}
+            <Inspector>
+                <Panel title={__('Trigger', 'jankx')} defaultOpen>
+                    <Select
+                        label={__('Trigger type', 'jankx')}
                         value={triggerType}
                         options={[
                             { label: __('Button', 'jankx'), value: 'button' },
                             { label: __('Link', 'jankx'), value: 'anchor' },
-                            { label: __('Custom Selector', 'jankx'), value: 'custom' }
+                            { label: __('Custom selector', 'jankx'), value: 'custom' }
                         ]}
                         onChange={(value) => setAttributes({ triggerType: value })}
                     />
 
                     {triggerType === 'button' && (
-                        <TextControl
-                            label={__('Button Text', 'jankx')}
+                        <Text
+                            label={__('Button text', 'jankx')}
                             value={triggerText}
                             onChange={(value) => setAttributes({ triggerText: value })}
                             placeholder={__('Open Modal', 'jankx')}
@@ -171,20 +169,20 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
                     {triggerType === 'anchor' && (
                         <>
-                            <TextControl
-                                label={__('Link Text', 'jankx')}
+                            <Text
+                                label={__('Link text', 'jankx')}
                                 value={triggerText}
                                 onChange={(value) => setAttributes({ triggerText: value })}
                                 placeholder={__('Open Modal', 'jankx')}
                             />
-                            <TextControl
+                            <Text
                                 label={__('Link URL', 'jankx')}
                                 value={triggerUrl}
                                 onChange={(value) => setAttributes({ triggerUrl: value })}
                                 placeholder="#"
                             />
-                            <SelectControl
-                                label={__('Link Target', 'jankx')}
+                            <Select
+                                label={__('Link target', 'jankx')}
                                 value={triggerTarget}
                                 options={[
                                     { label: __('Same Window', 'jankx'), value: '_self' },
@@ -196,25 +194,25 @@ export default function Edit({ attributes, setAttributes, clientId }) {
                     )}
 
                     {triggerType === 'custom' && (
-                        <TextControl
-                            label={__('Custom Selector', 'jankx')}
+                        <Text
+                            label={__('Custom selector', 'jankx')}
                             value={customSelector}
                             onChange={(value) => setAttributes({ customSelector: value })}
                             placeholder=".my-trigger, #my-button"
                             help={__('CSS selector for elements that should trigger the modal', 'jankx')}
                         />
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Modal Settings', 'jankx')} initialOpen={false}>
-                    <TextControl
+                <Panel title={__('Modal', 'jankx')}>
+                    <Text
                         label={__('Modal ID', 'jankx')}
                         value={modalId}
                         onChange={(value) => setAttributes({ modalId: value })}
                         help={__('Unique identifier for the modal. Leave empty to auto-generate.', 'jankx')}
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Modal Size', 'jankx')}
                         value={modalSize}
                         options={[
@@ -231,7 +229,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
                         <>
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
                                 <div style={{ flex: 1 }}>
-                                    <RangeControl
+                                    <Range
                                         label={__('Custom Width', 'jankx')}
                                         value={customWidth}
                                         onChange={(value) => setAttributes({ customWidth: value })}
@@ -242,7 +240,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
                                     />
                                 </div>
                                 <div style={{ minWidth: '80px' }}>
-                                    <SelectControl
+                                    <Select
                                         label={__('Unit', 'jankx')}
                                         value={customWidthUnit}
                                         options={[
@@ -259,28 +257,28 @@ export default function Edit({ attributes, setAttributes, clientId }) {
                         </>
                     )}
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Close on Overlay Click', 'jankx')}
                         checked={closeOnOverlayClick}
                         onChange={(value) => setAttributes({ closeOnOverlayClick: value })}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Close on Escape Key', 'jankx')}
                         checked={closeOnEscape}
                         onChange={(value) => setAttributes({ closeOnEscape: value })}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Show Close Button', 'jankx')}
                         checked={showCloseButton}
                         onChange={(value) => setAttributes({ showCloseButton: value })}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Animation Settings', 'jankx')} initialOpen={false}>
-                    <SelectControl
-                        label={__('Animation Type', 'jankx')}
+                <Panel title={__('Animation', 'jankx')}>
+                    <Select
+                        label={__('Animation type', 'jankx')}
                         value={animationType}
                         options={[
                             { label: __('Fade', 'jankx'), value: 'fade' },
@@ -291,73 +289,70 @@ export default function Edit({ attributes, setAttributes, clientId }) {
                         onChange={(value) => setAttributes({ animationType: value })}
                     />
 
-                    <RangeControl
-                        label={__('Animation Duration (ms)', 'jankx')}
+                    <Range
+                        label={__('Duration (ms)', 'jankx')}
                         value={animationDuration}
                         onChange={(value) => setAttributes({ animationDuration: value })}
                         min={100}
                         max={1000}
                         step={50}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Backdrop Settings', 'jankx')} initialOpen={false}>
-                    <div className="components-base-control">
-                        <label className="components-base-control__label">
-                            {__('Backdrop Color', 'jankx')}
-                        </label>
-                        <ColorPicker
-                            color={backdropColor}
-                            onChange={(value) => setAttributes({ backdropColor: value })}
-                        />
-                    </div>
+                <Panel title={__('Backdrop', 'jankx')}>
+                    <ColorField
+                        label={__('Backdrop color', 'jankx')}
+                        value={backdropColor}
+                        enableAlpha
+                        onChange={(value) => setAttributes({ backdropColor: value })}
+                    />
 
-                    <ToggleControl
-                        label={__('Backdrop Blur', 'jankx')}
+                    <Toggle
+                        label={__('Backdrop blur', 'jankx')}
                         checked={backdropBlur}
                         onChange={(value) => setAttributes({ backdropBlur: value })}
                     />
 
-                    <RangeControl
-                        label={__('Z-Index', 'jankx')}
+                    <Range
+                        label={__('Z-index', 'jankx')}
                         value={zIndex}
                         onChange={(value) => setAttributes({ zIndex: value })}
                         min={1000}
                         max={99999}
                         step={100}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Advanced Settings', 'jankx')} initialOpen={false}>
-                    <ToggleControl
-                        label={__('Disable Scroll', 'jankx')}
+                <Panel title={__('Advanced', 'jankx')}>
+                    <Toggle
+                        label={__('Disable scroll', 'jankx')}
                         checked={disableScroll}
                         onChange={(value) => setAttributes({ disableScroll: value })}
                         help={__('Disable page scroll when modal is open', 'jankx')}
                     />
 
-                    <ToggleControl
-                        label={__('Disable Auto Focus', 'jankx')}
+                    <Toggle
+                        label={__('Disable auto focus', 'jankx')}
                         checked={disableFocus}
                         onChange={(value) => setAttributes({ disableFocus: value })}
                         help={__('Disable auto focus on first focusable element', 'jankx')}
                     />
 
-                    <ToggleControl
-                        label={__('Await Open Animation', 'jankx')}
+                    <Toggle
+                        label={__('Await open animation', 'jankx')}
                         checked={awaitOpenAnimation}
                         onChange={(value) => setAttributes({ awaitOpenAnimation: value })}
                         help={__('Wait for CSS animation to finish before focusing', 'jankx')}
                     />
 
-                    <ToggleControl
-                        label={__('Await Close Animation', 'jankx')}
+                    <Toggle
+                        label={__('Await close animation', 'jankx')}
                         checked={awaitCloseAnimation}
                         onChange={(value) => setAttributes({ awaitCloseAnimation: value })}
                         help={__('Wait for CSS animation before removing from DOM', 'jankx')}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <div className="wp-block-jankx-modal__editor-wrapper">

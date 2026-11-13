@@ -2,18 +2,11 @@
  * WordPress dependencies
  */
 import { __ } from '@wordpress/i18n';
-import {
-	useBlockProps,
-	InspectorControls,
-} from '@wordpress/block-editor';
-import {
-	PanelBody,
-	ToggleControl,
-	SelectControl,
-	TextControl,
-	CheckboxControl,
-	RangeControl,
-} from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Checkbox, Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useEffect, useState, useMemo } from '@wordpress/element';
 import metadata from './block.json';
 
@@ -128,7 +121,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 	}, []);
 
 	const blockProps = useBlockProps({
-		className: 'wp-block-jankx-smart-search-editor',
+		className: useBlockUi('wp-block-jankx-smart-search-editor'),
 	});
 
 	// Filter taxonomies based on selected post types for filter
@@ -157,23 +150,23 @@ function Edit({ attributes, setAttributes }: EditProps) {
 
 	return (
 		<>
-			<InspectorControls>
-				<PanelBody title={__('Search Settings', 'jankx')} initialOpen={true}>
-					<TextControl
+			<Inspector>
+				<Panel title={__('Search', 'jankx')} defaultOpen>
+					<Text
 						label={__('Placeholder', 'jankx')}
 						value={placeholder}
 						onChange={(value) => setAttributes({ placeholder: value || 'Search...' })}
 					/>
-					<TextControl
+					<Text
 						label={__('Search URL', 'jankx')}
 						value={searchUrl}
 						onChange={(value) => setAttributes({ searchUrl: value })}
 						help={__('Leave empty to use default WordPress search URL', 'jankx')}
 					/>
-				</PanelBody>
+				</Panel>
 
-			<PanelBody title={__('Filter Options', 'jankx')} initialOpen={false}>
-				<ToggleControl
+			<Panel title={__('Filters', 'jankx')} >
+				<Toggle
 					label={__('Show Post Type Filter', 'jankx')}
 					checked={showPostTypeFilter}
 					onChange={(value) => setAttributes({ showPostTypeFilter: value })}
@@ -183,7 +176,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 						<strong>{__('Select Post Types for Filter:', 'jankx')}</strong>
 						<div style={{ marginLeft: '8px', marginTop: '8px' }}>
 							{availablePostTypes.map((pt) => (
-								<CheckboxControl
+								<Checkbox
 									key={pt.value}
 									label={pt.label}
 									checked={postTypes.includes(pt.value)}
@@ -204,7 +197,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 						</div>
 					</div>
 				)}
-				<ToggleControl
+				<Toggle
 					label={__('Show Taxonomy Filter', 'jankx')}
 					checked={showTaxonomyFilter}
 					onChange={(value) => setAttributes({ showTaxonomyFilter: value })}
@@ -220,7 +213,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 								<strong>{__('Select Taxonomies for Filter:', 'jankx')}</strong>
 								<div style={{ marginLeft: '8px', marginTop: '8px' }}>
 									{filteredTaxonomies.map((tax) => (
-										<CheckboxControl
+										<Checkbox
 											key={tax.value}
 											label={tax.label}
 											checked={taxonomies.includes(tax.value)}
@@ -247,17 +240,17 @@ function Edit({ attributes, setAttributes }: EditProps) {
 						)}
 					</div>
 				)}
-			</PanelBody>
+			</Panel>
 
-				<PanelBody title={__('Auto Suggestion', 'jankx')} initialOpen={false}>
-					<ToggleControl
+				<Panel title={__('Suggestions', 'jankx')} >
+					<Toggle
 						label={__('Enable Auto Suggestion', 'jankx')}
 						checked={enableAutoSuggestion}
 						onChange={(value) => setAttributes({ enableAutoSuggestion: value })}
 					/>
 					{enableAutoSuggestion && (
 						<>
-							<RangeControl
+							<Range
 								label={__('Suggestion Limit', 'jankx')}
 								value={suggestionLimit}
 								onChange={(value) => setAttributes({ suggestionLimit: value || 10 })}
@@ -269,7 +262,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 								{availablePostTypes.length > 0 && (
 									<div style={{ marginLeft: '8px', marginTop: '8px' }}>
 										{availablePostTypes.map((pt) => (
-											<CheckboxControl
+											<Checkbox
 												key={pt.value}
 												label={pt.label}
 												checked={showPosts && postTypes.includes(pt.value)}
@@ -293,7 +286,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 										))}
 									</div>
 								)}
-								<CheckboxControl
+								<Checkbox
 									label={__('Users', 'jankx')}
 									checked={showUsers}
 									onChange={(value) => setAttributes({ showUsers: value })}
@@ -301,7 +294,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 								{filteredTaxonomiesForSuggestion.length > 0 && (
 									<div style={{ marginLeft: '8px', marginTop: '8px' }}>
 										{filteredTaxonomiesForSuggestion.map((tax) => (
-											<CheckboxControl
+											<Checkbox
 												key={tax.value}
 												label={tax.label}
 												checked={showTaxonomy && taxonomies.includes(tax.value)}
@@ -326,28 +319,28 @@ function Edit({ attributes, setAttributes }: EditProps) {
 							</div>
 						</>
 					)}
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Display Options', 'jankx')} initialOpen={false}>
-					<ToggleControl
+				<Panel title={__('Display', 'jankx')} >
+					<Toggle
 						label={__('Show Label', 'jankx')}
 						checked={showLabel}
 						onChange={(value) => setAttributes({ showLabel: value })}
 					/>
 					{showLabel && (
-						<TextControl
+						<Text
 							label={__('Label Text', 'jankx')}
 							value={labelText}
 							onChange={(value) => setAttributes({ labelText: value || 'Search' })}
 						/>
 					)}
-					<ToggleControl
+					<Toggle
 						label={__('Show Icon', 'jankx')}
 						checked={showIcon}
 						onChange={(value) => setAttributes({ showIcon: value })}
 					/>
 					{showIcon && (
-						<SelectControl
+						<Select
 							label={__('Icon Position', 'jankx')}
 							value={iconPosition}
 							options={[
@@ -357,7 +350,7 @@ function Edit({ attributes, setAttributes }: EditProps) {
 							onChange={(value) => setAttributes({ iconPosition: value as 'inside' | 'outside' })}
 						/>
 					)}
-					<SelectControl
+					<Select
 						label={__('Button Position', 'jankx')}
 						value={buttonPosition}
 						options={[
@@ -367,8 +360,8 @@ function Edit({ attributes, setAttributes }: EditProps) {
 						onChange={(value) => setAttributes({ buttonPosition: value as 'inside' | 'outside' })}
 						help={__('Search button will always appear at the end of the layout', 'jankx')}
 					/>
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 
 		<div {...blockProps}>
 			<div className="smart-search-form-wrapper">

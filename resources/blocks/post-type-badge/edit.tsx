@@ -1,11 +1,25 @@
 import { __ } from '@wordpress/i18n';
-import { PanelBody, SelectControl, TextControl, ColorPicker } from '@wordpress/components';
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import { useBlockProps } from '@wordpress/block-editor';
+
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Select, Text } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useState } from '@wordpress/element';
 
 export default function Edit({ attributes, setAttributes }: any) {
-    const { displayType = 'absolute', position, offsetX, offsetY, backgroundColor, textColor, borderRadius, showLabel } = attributes;
-    
+    const {
+        displayType = 'absolute',
+        position,
+        offsetX,
+        offsetY,
+        backgroundColor,
+        textColor,
+        borderRadius,
+        showLabel,
+    } = attributes;
+
     // Prepare styles for preview
     const style: React.CSSProperties = {
         backgroundColor,
@@ -24,7 +38,7 @@ export default function Edit({ attributes, setAttributes }: any) {
         style.position = 'absolute';
         if (position.includes('top')) style.top = offsetY;
         else style.bottom = offsetY;
-        
+
         if (position.includes('right')) style.right = offsetX;
         else style.left = offsetX;
         style.zIndex = 20;
@@ -34,75 +48,75 @@ export default function Edit({ attributes, setAttributes }: any) {
     }
 
     const blockProps = useBlockProps({
-        className: `jankx-post-type-badge ${displayType === 'absolute' ? `position-${position}` : 'display-normal'}`,
-        style: displayType === 'absolute' ? { position: 'relative', minHeight: '50px', border: '1px dashed #ddd' } : {}
+        className: `${useBlockUi('jankx-post-type-badge')} ${
+            displayType === 'absolute' ? `position-${position}` : 'display-normal'
+        }`.trim(),
+        style: displayType === 'absolute' ? { position: 'relative', minHeight: '50px', border: '1px dashed #ddd' } : {},
     });
 
     return (
         <div { ...blockProps }>
-            <InspectorControls>
-                <PanelBody title={__('Position & Style', 'jankx')} initialOpen>
-                    <SelectControl
-                        label={__('Display Type', 'jankx')}
+            <Inspector>
+                <Panel title={__('Badge', 'jankx')} defaultOpen>
+                    <Select
+                        label={__('Display', 'jankx')}
                         value={displayType}
                         options={[
-                            { label: __('Absolute', 'jankx'), value: 'absolute' },
-                            { label: __('Normal', 'jankx'), value: 'normal' },
+                            { label: __('Overlay on content', 'jankx'), value: 'absolute' },
+                            { label: __('Above content', 'jankx'), value: 'normal' },
                         ]}
                         onChange={(value: string) => setAttributes({ displayType: value })}
                     />
-                    
+
                     {displayType === 'absolute' && (
                         <>
-                            <SelectControl
-                                label={__('Position', 'jankx')}
+                            <Select
+                                label={__('Corner', 'jankx')}
                                 value={position}
                                 options={[
-                                    { label: __('Top Right', 'jankx'), value: 'top-right' },
-                                    { label: __('Top Left', 'jankx'), value: 'top-left' },
-                                    { label: __('Bottom Right', 'jankx'), value: 'bottom-right' },
-                                    { label: __('Bottom Left', 'jankx'), value: 'bottom-left' },
+                                    { label: __('Top right', 'jankx'), value: 'top-right' },
+                                    { label: __('Top left', 'jankx'), value: 'top-left' },
+                                    { label: __('Bottom right', 'jankx'), value: 'bottom-right' },
+                                    { label: __('Bottom left', 'jankx'), value: 'bottom-left' },
                                 ]}
                                 onChange={(value: string) => setAttributes({ position: value })}
                             />
 
-                            <TextControl
-                                label={__('Offset X (eg. 12px)', 'jankx')}
+                            <Text
+                                label={__('Horizontal offset', 'jankx')}
                                 value={offsetX}
+                                placeholder="12px"
                                 onChange={(value: string) => setAttributes({ offsetX: value })}
                             />
-                            <TextControl
-                                label={__('Offset Y (eg. 12px)', 'jankx')}
+                            <Text
+                                label={__('Vertical offset', 'jankx')}
                                 value={offsetY}
+                                placeholder="12px"
                                 onChange={(value: string) => setAttributes({ offsetY: value })}
                             />
                         </>
                     )}
+                </Panel>
 
-                    <div style={{ marginTop: '12px' }}>
-                        <label style={{ display: 'block', marginBottom: '6px' }}>{__('Background Color', 'jankx')}</label>
-                        <ColorPicker
-                            color={backgroundColor}
-                            onChangeComplete={(value: any) => setAttributes({ backgroundColor: value.hex })}
-                        />
-                    </div>
-
-                    <div style={{ marginTop: '12px' }}>
-                        <label style={{ display: 'block', marginBottom: '6px' }}>{__('Text Color', 'jankx')}</label>
-                        <ColorPicker
-                            color={textColor}
-                            onChangeComplete={(value: any) => setAttributes({ textColor: value.hex })}
-                        />
-                    </div>
-
-                    <TextControl
-                        label={__('Border radius (px)', 'jankx')}
+                <Panel title={__('Style', 'jankx')}>
+                    <ColorField
+                        label={__('Background', 'jankx')}
+                        value={backgroundColor}
+                        onChange={(value?: string) => setAttributes({ backgroundColor: value })}
+                    />
+                    <ColorField
+                        label={__('Text color', 'jankx')}
+                        value={textColor}
+                        onChange={(value?: string) => setAttributes({ textColor: value })}
+                    />
+                    <Text
+                        label={__('Corner radius (px)', 'jankx')}
                         type="number"
                         value={borderRadius}
                         onChange={(value: string) => setAttributes({ borderRadius: parseInt(value) || 0 })}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             {displayType === 'absolute' ? (
                 <>

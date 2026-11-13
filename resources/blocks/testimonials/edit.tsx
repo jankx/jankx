@@ -1,6 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, useInnerBlocksProps, InnerBlocks } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, ToggleControl, SelectControl } from '@wordpress/components';
+import { useBlockProps, useInnerBlocksProps, InnerBlocks } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Range, Select, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import type { TestimonialsProps, LayoutType } from './types';
 
 export default function Edit({ attributes, setAttributes }: TestimonialsProps): JSX.Element {
@@ -27,7 +30,7 @@ export default function Edit({ attributes, setAttributes }: TestimonialsProps): 
   };
 
   const blockProps = useBlockProps({
-    className: `jankx-testimonials-editor ${className || ''}`.trim(),
+    className: `jankx-testimonials-editor ${useBlockUi()} ${className || ''}`.trim(),
     style: {
       '--swiper-height': `${height}px`,
       '--swiper-min-height': `${minHeight}px`,
@@ -46,9 +49,9 @@ export default function Edit({ attributes, setAttributes }: TestimonialsProps): 
 
   return (
     <div {...blockProps}>
-      <InspectorControls>
-        <PanelBody title={__('Testimonials Container', 'jankx')} initialOpen={true}>
-          <SelectControl
+      <Inspector>
+        <Panel title={__('Layout', 'jankx')} defaultOpen>
+          <Select
             label={__('Layout', 'jankx')}
             value={layout || 'default'}
             options={[
@@ -62,33 +65,33 @@ export default function Edit({ attributes, setAttributes }: TestimonialsProps): 
           />
           {(layout === 'carousel' || layout === 'banner') && (
             <>
-              <RangeControl
+              <Range
                 label={__('Slides per view', 'jankx')}
                 value={slidesPerView || 1}
                 min={1}
                 max={6}
                 onChange={(v: number) => setAttributes({ slidesPerView: v })}
               />
-              <RangeControl
+              <Range
                 label={__('Space between', 'jankx')}
                 value={spaceBetween || 30}
                 min={0}
                 max={100}
                 onChange={(v: number) => setAttributes({ spaceBetween: v })}
               />
-              <ToggleControl
+              <Toggle
                 label={__('Loop', 'jankx')}
                 checked={!!loop}
                 onChange={(v: boolean) => setAttributes({ loop: v })}
               />
-              <ToggleControl
+              <Toggle
                 label={__('Autoplay', 'jankx')}
                 checked={!!autoplay}
                 onChange={(v: boolean) => setAttributes({ autoplay: v })}
               />
               {autoplay && (
-                <RangeControl
-                  label={__('Autoplay Delay (ms)', 'jankx')}
+                <Range
+                  label={__('Autoplay delay (ms)', 'jankx')}
                   value={autoplayDelay || 3000}
                   min={1000}
                   max={10000}
@@ -96,19 +99,19 @@ export default function Edit({ attributes, setAttributes }: TestimonialsProps): 
                   onChange={(v: number) => setAttributes({ autoplayDelay: v })}
                 />
               )}
-              <ToggleControl
+              <Toggle
                 label={__('Navigation', 'jankx')}
                 checked={navigation !== false}
                 onChange={(v: boolean) => setAttributes({ navigation: v })}
               />
-              <ToggleControl
+              <Toggle
                 label={__('Pagination', 'jankx')}
                 checked={pagination !== false}
                 onChange={(v: boolean) => setAttributes({ pagination: v })}
               />
             </>
           )}
-          <RangeControl
+          <Range
             label={__('Height (px)', 'jankx')}
             value={height || 50}
             min={50}
@@ -116,16 +119,16 @@ export default function Edit({ attributes, setAttributes }: TestimonialsProps): 
             step={50}
             onChange={(v: number) => setAttributes({ height: v })}
           />
-          <RangeControl
-            label={__('Min Height (px)', 'jankx')}
+          <Range
+            label={__('Min height (px)', 'jankx')}
             value={minHeight || 50}
             min={50}
             max={600}
             step={50}
             onChange={(v: number) => setAttributes({ minHeight: v })}
           />
-        </PanelBody>
-      </InspectorControls>
+        </Panel>
+      </Inspector>
 
       {(layout === 'carousel' || layout === 'banner') ? (
         <div className="swiper">

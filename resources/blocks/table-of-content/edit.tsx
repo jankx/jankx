@@ -3,20 +3,15 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
-    InspectorControls,
     useBlockProps,
     BlockControls,
     InnerBlocks,
 } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    SelectControl,
-    ToggleControl,
-    ToolbarGroup,
-    ToolbarButton,
-    TextControl,
-    RangeControl,
-} from '@wordpress/components';
+import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import { useState, useEffect } from '@wordpress/element';
 import { list, formatListNumbered } from '@wordpress/icons';
@@ -296,7 +291,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
     };
 
     const blockProps = useBlockProps({
-        className: `jankx-table-of-content heading-style-${headingStyle} has-bullet-${bulletType} ${!hierarchicalIndent ? 'is-flat-hierarchy' : ''}`,
+        className: `jankx-table-of-content heading-style-${headingStyle} has-bullet-${bulletType} ${!hierarchicalIndent ? 'is-flat-hierarchy' : ''} ${useBlockUi()}`.trim(),
         'data-expand-icon-type': expandIconType,
     });
 
@@ -366,9 +361,9 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                 </ToolbarGroup>
             </BlockControls>
 
-            <InspectorControls>
-                <PanelBody title={__('Display Settings', 'jankx')} initialOpen={true}>
-                    <ToggleControl
+            <Inspector>
+                <Panel title={__('Display', 'jankx')} defaultOpen>
+                    <Toggle
                         label={__('Show Heading', 'jankx')}
                         checked={showHeading}
                         onChange={(value) => setAttributes({ showHeading: value })}
@@ -376,7 +371,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         __nextHasNoMarginBottom
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Hide empty message', 'jankx')}
                         checked={hideEmptyMessage}
                         onChange={(value) => setAttributes({ hideEmptyMessage: value })}
@@ -386,7 +381,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
 
                     {showHeading && (
                         <>
-                            <TextControl
+                            <Text
                                 label={__('Custom Heading Text', 'jankx')}
                                 value={customHeadingText}
                                 onChange={(value) => setAttributes({ customHeadingText: value })}
@@ -395,7 +390,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                                 __nextHasNoMarginBottom
                                 __next40pxDefaultSize
                             />
-                            <SelectControl
+                            <Select
                                 label={__('Heading Style', 'jankx')}
                                 value={headingStyle}
                                 options={[
@@ -411,7 +406,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         </>
                     )}
 
-                    <RangeControl
+                    <Range
                         label={__('Minimum Heading Level', 'jankx')}
                         value={minHeadingLevel}
                         onChange={(value) => {
@@ -429,7 +424,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         __next40pxDefaultSize
                     />
 
-                    <RangeControl
+                    <Range
                         label={__('Maximum Heading Level', 'jankx')}
                         value={maxHeadingLevel}
                         onChange={(value) => {
@@ -446,10 +441,10 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         __nextHasNoMarginBottom
                         __next40pxDefaultSize
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('List Settings', 'jankx')} initialOpen={false}>
-                    <SelectControl
+                <Panel title={__('List', 'jankx')}>
+                    <Select
                         label={__('Listing Type', 'jankx')}
                         value={listingType}
                         options={[
@@ -463,7 +458,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         __next40pxDefaultSize
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Expand/Collapse Icon', 'jankx')}
                         value={expandIconType}
                         options={[
@@ -480,7 +475,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                     />
 
                     {listingType === 'ul' && (
-                        <SelectControl
+                        <Select
                             label={__('Bullet Type', 'jankx')}
                             value={bulletType}
                             options={[
@@ -497,7 +492,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         />
                     )}
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Hierarchical Indentation', 'jankx')}
                         checked={hierarchicalIndent}
                         onChange={(value) => setAttributes({ hierarchicalIndent: value })}
@@ -505,7 +500,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         __nextHasNoMarginBottom
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Expand All by Default', 'jankx')}
                         checked={defaultExpanded}
                         onChange={(value) => setAttributes({ defaultExpanded: value })}
@@ -514,7 +509,7 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                     />
 
                     {!defaultExpanded && (
-                        <ToggleControl
+                        <Toggle
                             label={__('Expand First Item', 'jankx')}
                             checked={expandFirstItem}
                             onChange={(value) => setAttributes({ expandFirstItem: value })}
@@ -523,8 +518,8 @@ export default function Edit({ attributes, setAttributes, clientId }: TableOfCon
                         />
                     )}
 
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <nav className="toc-wrapper" aria-label={customHeadingText || __('Table of Contents', 'jankx')}>

@@ -1,12 +1,10 @@
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import {
-    Notice,
-    PanelBody,
-    TextControl,
-    __experimentalNumberControl as NumberControl,
-} from '@wordpress/components';
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useBlockProps } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Text, Range } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { formatIndex, resolveIndex, watchDocument } from './utils';
 
 type Attributes = {
@@ -46,7 +44,9 @@ export default function Edit({ attributes, setAttributes }: Props): JSX.Element 
 
     const blockProps = useBlockProps({
         ref,
-        className: position.inLoop ? undefined : 'is-outside-loop',
+        className: [useBlockUi(), position.inLoop ? '' : 'is-outside-loop']
+            .filter(Boolean)
+            .join(' '),
         'data-start': String(start),
         'data-pad': String(padStart),
         'data-prefix': prefix,
@@ -55,43 +55,40 @@ export default function Edit({ attributes, setAttributes }: Props): JSX.Element 
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Loop Index Settings', 'jankx')} initialOpen={true}>
-                    <NumberControl
-                        label={__('Số thứ tự bắt đầu', 'jankx')}
+            <Inspector>
+                <Panel title={__('Numbering', 'jankx')} defaultOpen>
+                    <Range
+                        label={__('Start value', 'jankx')}
                         value={start}
                         min={0}
+                        max={999}
                         step={1}
-                        onChange={(value?: number | string | null) =>
-                            setAttributes({ start: Number(value) || 0 })
-                        }
-                        help={__('Giá trị đầu tiên của counter trong loop.', 'jankx')}
+                        onChange={(value?: number) => setAttributes({ start: Number(value) || 0 })}
+                        help={__('First number of the counter inside the loop.', 'jankx')}
                     />
-                    <NumberControl
-                        label={__('Số chữ số tối thiểu', 'jankx')}
+                    <Range
+                        label={__('Minimum digits', 'jankx')}
                         value={padStart}
                         min={0}
                         max={6}
                         step={1}
-                        onChange={(value?: number | string | null) =>
-                            setAttributes({ padStart: Math.max(0, Number(value) || 0) })
-                        }
-                        help={__('Ví dụ đặt 2 sẽ hiển thị 01, 02, 03...', 'jankx')}
+                        onChange={(value?: number) => setAttributes({ padStart: Math.max(0, Number(value) || 0) })}
+                        help={__('Use 2 to render 01, 02, 03…', 'jankx')}
                     />
-                    <TextControl
-                        label={__('Tiền tố', 'jankx')}
+                    <Text
+                        label={__('Prefix', 'jankx')}
                         value={prefix}
+                        placeholder="#"
                         onChange={(value: string) => setAttributes({ prefix: value })}
-                        help={__('Hiển thị trước số, ví dụ "#".', 'jankx')}
                     />
-                    <TextControl
-                        label={__('Hậu tố', 'jankx')}
+                    <Text
+                        label={__('Suffix', 'jankx')}
                         value={suffix}
+                        placeholder="."
                         onChange={(value: string) => setAttributes({ suffix: value })}
-                        help={__('Hiển thị sau số, ví dụ "." hoặc ")"', 'jankx')}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 {formatIndex(position.index, { start, padStart, prefix, suffix })}

@@ -1,7 +1,11 @@
-import { useBlockProps, InspectorControls, InnerBlocks } from '@wordpress/block-editor';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
-import { PanelBody, TextControl, SelectControl, ToggleControl, RangeControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Range, Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 
 type Props = {
   attributes: {
@@ -43,7 +47,7 @@ export default function Edit({ attributes, setAttributes }: Props): JSX.Element 
   }, [clientId]);
 
   const blockProps = useBlockProps({
-    className: `jankx-text-input-wrapper jankx-text-input-wrapper--has-icon jankx-text-input-wrapper--icon-${iconPosition}`,
+    className: `jankx-text-input-wrapper jankx-text-input-wrapper--has-icon jankx-text-input-wrapper--icon-${iconPosition} ${useBlockUi()}`.trim(),
     style: {
       width: width,
       position: 'relative',
@@ -52,21 +56,21 @@ export default function Edit({ attributes, setAttributes }: Props): JSX.Element 
 
   return (
     <>
-      <InspectorControls>
-        <PanelBody title={__('Input Settings', 'jankx')} initialOpen={true}>
-          <TextControl
+      <Inspector>
+        <Panel title={__('Field', 'jankx')} defaultOpen>
+          <Text
             label={__('Label', 'jankx')}
             value={label}
             onChange={(v: string) => setAttributes({ label: v })}
             help={__('Optional label text above the input', 'jankx')}
           />
-          <TextControl
+          <Text
             label={__('Placeholder', 'jankx')}
             value={placeholder}
             onChange={(v: string) => setAttributes({ placeholder: v })}
           />
-          <SelectControl
-            label={__('Input Type', 'jankx')}
+          <Select
+            label={__('Input type', 'jankx')}
             value={inputType}
             options={[
               { label: __('Text', 'jankx'), value: 'text' },
@@ -80,48 +84,48 @@ export default function Edit({ attributes, setAttributes }: Props): JSX.Element 
             onChange={(v: 'text' | 'email' | 'tel' | 'url' | 'search' | 'password' | 'number') => setAttributes({ inputType: v })}
           />
           {!isInsideAdvancedFilter && (
-            <TextControl
-              label={__('Input Name', 'jankx')}
+            <Text
+              label={__('Form field name', 'jankx')}
               value={inputName}
               onChange={(v: string) => setAttributes({ inputName: v })}
               help={__('Name attribute for form submission', 'jankx')}
             />
           )}
           {isInsideAdvancedFilter && (
-            <div style={{ padding: '8px', background: '#f0f0f0', borderRadius: '4px', fontSize: '12px', color: '#555' }}>
-              {__('Input Name is automatically set to "keyword" when inside Advanced Filter', 'jankx')}
-            </div>
+            <Hint>
+              {__('The field name is set to “keyword” automatically inside an Advanced Filter.', 'jankx')}
+            </Hint>
           )}
-          <TextControl
-            label={__('Default Value', 'jankx')}
+          <Text
+            label={__('Default value', 'jankx')}
             value={inputValue}
             onChange={(v: string) => setAttributes({ inputValue: v })}
           />
-          <TextControl
+          <Text
             label={__('Width', 'jankx')}
             value={width}
             onChange={(v: string) => setAttributes({ width: v })}
             help={__('CSS width value (e.g., 100%, 300px, 50%)', 'jankx')}
           />
-          <RangeControl
-            label={__('Border Radius (px)', 'jankx')}
+          <Range
+            label={__('Corner radius (px)', 'jankx')}
             value={borderRadius}
             onChange={(v?: number) => setAttributes({ borderRadius: v ?? 4 })}
             min={0}
             max={50}
           />
-          <ToggleControl
+          <Toggle
             label={__('Required', 'jankx')}
             checked={required}
             onChange={(v: boolean) => setAttributes({ required: v })}
           />
-          <ToggleControl
+          <Toggle
             label={__('Disabled', 'jankx')}
             checked={disabled}
             onChange={(v: boolean) => setAttributes({ disabled: v })}
           />
-          <SelectControl
-            label={__('Icon Position', 'jankx')}
+          <Select
+            label={__('Icon position', 'jankx')}
             value={iconPosition}
             options={[
               { label: __('Left', 'jankx'), value: 'left' },
@@ -129,8 +133,8 @@ export default function Edit({ attributes, setAttributes }: Props): JSX.Element 
             ]}
             onChange={(v: 'left' | 'right') => setAttributes({ iconPosition: v })}
           />
-        </PanelBody>
-      </InspectorControls>
+        </Panel>
+      </Inspector>
       <div {...blockProps}>
         {label && <label className="jankx-text-input-label">{label}</label>}
         <div className="jankx-text-input-container" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>

@@ -1,7 +1,10 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InnerBlocks, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Toggle, Range } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import './style.scss';
 import './editor.scss';
 
@@ -15,28 +18,31 @@ registerBlockType('jankx/sticky-box', {
     const { stickyEnabled = true, offsetTop = 16 } = attributes;
 
     const blockProps = useBlockProps({
-      className: `jankx-sticky-box ${stickyEnabled ? 'sticky-enabled' : ''}`,
+      className: `${useBlockUi('jankx-sticky-box')} ${stickyEnabled ? 'sticky-enabled' : ''}`.trim(),
       style: { ['--sticky-top' as any]: `${offsetTop}px` },
     });
 
     return (
       <>
-        <InspectorControls>
-          <PanelBody title={__('Sticky Settings', 'jankx')} initialOpen={true}>
-            <ToggleControl
-              label={__('Enable Sticky', 'jankx')}
+        <Inspector>
+          <Panel title={__('Sticky', 'jankx')} defaultOpen>
+            <Toggle
+              label={__('Stick this block on scroll', 'jankx')}
               checked={stickyEnabled}
-              onChange={(value) => setAttributes({ stickyEnabled: value })}
+              onChange={(value: boolean) => setAttributes({ stickyEnabled: value })}
             />
-            <RangeControl
-              label={__('Offset Top (px)', 'jankx')}
-              value={offsetTop}
-              onChange={(value?: number) => setAttributes({ offsetTop: value ?? 16 })}
-              min={0}
-              max={200}
-            />
-          </PanelBody>
-        </InspectorControls>
+            {stickyEnabled && (
+              <Range
+                label={__('Offset from top (px)', 'jankx')}
+                value={offsetTop}
+                onChange={(value?: number) => setAttributes({ offsetTop: value ?? 16 })}
+                min={0}
+                max={200}
+                help={__('Space kept between the block and the top of the viewport.', 'jankx')}
+              />
+            )}
+          </Panel>
+        </Inspector>
         <div {...blockProps}>
           <InnerBlocks />
         </div>

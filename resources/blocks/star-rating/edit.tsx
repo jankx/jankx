@@ -1,5 +1,11 @@
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, RangeControl, TextControl, ColorPalette, ToggleControl, TextareaControl, Spinner, Button } from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
+import { Spinner, Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select, Text, Textarea, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
+import './editor.scss';
 import { __ } from '@wordpress/i18n';
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -150,7 +156,7 @@ const DynamicControl = ({
     switch (control.type) {
         case 'range':
             return (
-                <RangeControl
+                <Range
                     label={control.label}
                     value={Number(value) || 0}
                     onChange={(v) => onChange(v || 0)}
@@ -162,7 +168,7 @@ const DynamicControl = ({
             );
         case 'text':
             return (
-                <TextControl
+                <Text
                     label={control.label}
                     value={String(value || '')}
                     onChange={(v) => onChange(v)}
@@ -171,7 +177,7 @@ const DynamicControl = ({
             );
         case 'select':
             return (
-                <SelectControl
+                <Select
                     label={control.label}
                     value={String(value || '')}
                     options={control.options || []}
@@ -181,7 +187,7 @@ const DynamicControl = ({
             );
         case 'toggle':
             return (
-                <ToggleControl
+                <Toggle
                     label={control.label}
                     checked={!!value}
                     onChange={(v) => onChange(v)}
@@ -250,6 +256,7 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
     }, []);
 
     const blockProps = useBlockProps({
+        className: `jankx-star-rating ${useBlockUi()}`.trim(),
         style: {
             '--star-size': `${starSize}px`,
             '--star-color': starColor,
@@ -309,51 +316,31 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Style Preset', 'jankx')} initialOpen={true}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
+            <Inspector>
+                <Panel title={__('Presets', 'jankx')} defaultOpen>
+                    <div className="jankx-star-rating__presets">
                         {PRESETS.map((preset) => {
                             const isActive = getActivePreset(attributes) === preset.name;
                             return (
                                 <Button
                                     key={preset.name}
+                                    className={`jankx-star-rating__preset${isActive ? ' is-active' : ''}`}
                                     onClick={() => setAttributes(preset.attributes as any)}
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        height: '64px',
-                                        padding: '6px 4px',
-                                        border: isActive
-                                            ? '2px solid var(--wp-admin-theme-color, #007cba)'
-                                            : '1px solid #ddd',
-                                        borderRadius: '4px',
-                                        background: isActive ? '#f0f6fc' : '#fff',
-                                        cursor: 'pointer',
-                                        gap: '4px',
-                                        fontSize: '11px',
-                                        whiteSpace: 'normal',
-                                        textAlign: 'center',
-                                        lineHeight: '1.3',
-                                        color: isActive ? 'var(--wp-admin-theme-color, #007cba)' : '#1e1e1e',
-                                        fontWeight: isActive ? 600 : 400,
-                                    }}
                                 >
-                                    <span style={{ fontSize: '13px', letterSpacing: '-1px' }}>{preset.preview}</span>
+                                    <span className="jankx-star-rating__preset-preview">{preset.preview}</span>
                                     <span>{preset.label}</span>
                                 </Button>
                             );
                         })}
                     </div>
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Rating Settings', 'jankx')}>
+                <Panel title={__('Rating', 'jankx')}>
                     {loadingProviders ? (
                         <Spinner />
                     ) : (
-                        <SelectControl
-                            label={__('Rating Source', 'jankx')}
+                        <Select
+                            label={__('Rating source', 'jankx')}
                             value={ratingSource}
                             options={providerOptions.map((p) => ({ value: p.value, label: p.label }))}
                             onChange={(value) => setAttributes({ ratingSource: value })}
@@ -371,7 +358,7 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
                         />
                     ))}
 
-                    <SelectControl
+                    <Select
                         label={__('Position', 'jankx')}
                         value={position || ''}
                         options={[
@@ -389,32 +376,32 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
                                 {__('Offset (px or any CSS unit)', 'jankx')}
                             </p>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
-                                <TextControl
+                                <Text
                                     label={__('Top', 'jankx')}
                                     value={String(top || '')}
                                     placeholder="e.g. 10px"
                                     onChange={(value) => setAttributes({ top: value })}
                                 />
-                                <TextControl
+                                <Text
                                     label={__('Right', 'jankx')}
                                     value={String(right || '')}
                                     placeholder="e.g. 10px"
                                     onChange={(value) => setAttributes({ right: value })}
                                 />
-                                <TextControl
+                                <Text
                                     label={__('Bottom', 'jankx')}
                                     value={String(bottom || '')}
                                     placeholder="e.g. 10px"
                                     onChange={(value) => setAttributes({ bottom: value })}
                                 />
-                                <TextControl
+                                <Text
                                     label={__('Left', 'jankx')}
                                     value={String(left || '')}
                                     placeholder="e.g. 10px"
                                     onChange={(value) => setAttributes({ left: value })}
                                 />
                             </div>
-                            <TextControl
+                            <Text
                                 label={__('Z-Index', 'jankx')}
                                 value={zIndex !== undefined && zIndex !== '' ? String(zIndex) : ''}
                                 placeholder="e.g. 10"
@@ -423,31 +410,30 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
                             />
                         </>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Visual Settings', 'jankx')}>
-                    <RangeControl
-                        label={__('Star Size (px)', 'jankx')}
+                <Panel title={__('Visual', 'jankx')}>
+                    <Range
+                        label={__('Star size (px)', 'jankx')}
                         value={starSize}
                         onChange={(value) => setAttributes({ starSize: value || 16 })}
                         min={10}
                         max={50}
                     />
 
-                    <p>{__('Star Filled Color', 'jankx')}</p>
-                    <ColorPalette
+                    <ColorField
+                        label={__('Star color', 'jankx')}
                         value={starColor}
-                        onChange={(value) => setAttributes({ starColor: value })}
+                        onChange={(value) => setAttributes({ starColor: value || '' })}
                     />
-
-                    <p>{__('Star Empty Color', 'jankx')}</p>
-                    <ColorPalette
+                    <ColorField
+                        label={__('Empty star color', 'jankx')}
                         value={starEmptyColor}
-                        onChange={(value) => setAttributes({ starEmptyColor: value })}
+                        onChange={(value) => setAttributes({ starEmptyColor: value || '' })}
                     />
 
-                    <SelectControl
-                        label={__('Icon Type', 'jankx')}
+                    <Select
+                        label={__('Icon type', 'jankx')}
                         value={iconType}
                         options={[
                             { label: __('Text (★)', 'jankx'), value: 'text' },
@@ -458,20 +444,20 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
 
                     {iconType === 'svg' && (
                         <>
-                            <TextareaControl
-                                label={__('Full Star SVG', 'jankx')}
+                            <Textarea
+                                label={__('Full star SVG', 'jankx')}
                                 value={svgFull}
                                 onChange={(value) => setAttributes({ svgFull: value })}
                                 help={__('Paste SVG code for full star.', 'jankx')}
                             />
-                            <TextareaControl
-                                label={__('Half Star SVG', 'jankx')}
+                            <Textarea
+                                label={__('Half star SVG', 'jankx')}
                                 value={svgHalf}
                                 onChange={(value) => setAttributes({ svgHalf: value })}
                                 help={__('Paste SVG code for half star.', 'jankx')}
                             />
-                            <TextareaControl
-                                label={__('Empty Star SVG', 'jankx')}
+                            <Textarea
+                                label={__('Empty star SVG', 'jankx')}
                                 value={svgEmpty}
                                 onChange={(value) => setAttributes({ svgEmpty: value })}
                                 help={__('Paste SVG code for empty star.', 'jankx')}
@@ -479,13 +465,13 @@ const Edit = ({ attributes, setAttributes }: EditProps) => {
                         </>
                     )}
 
-                    <ToggleControl
-                        label={__('Show Rating Count', 'jankx')}
+                    <Toggle
+                        label={__('Show rating count', 'jankx')}
                         checked={showCount}
                         onChange={(value) => setAttributes({ showCount: value })}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <div className="jankx-star-rating">

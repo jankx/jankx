@@ -1,7 +1,10 @@
 import { registerBlockType } from '@wordpress/blocks';
-import { InspectorControls, useBlockProps, InnerBlocks } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, ToggleControl, TextControl } from '@wordpress/components';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import metadata from './block.json';
 import deprecated from './deprecated';
@@ -28,14 +31,14 @@ const Edit = (props) => {
     const displayLabel = customLabel || networkData.label;
 
     const blockProps = useBlockProps({
-        className: 'social-sharing-icon-block',
+        className: `social-sharing-icon-block ${useBlockUi()}`.trim(),
     });
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Cài đặt mạng xã hội', 'jankx')} initialOpen={true}>
-                    <SelectControl
+            <Inspector>
+                <Panel title={__('Social network', 'jankx')} defaultOpen>
+                    <Select
                         label={__('Mạng xã hội', 'jankx')}
                         value={network}
                         options={AVAILABLE_NETWORKS.map((n) => ({
@@ -45,24 +48,24 @@ const Edit = (props) => {
                         onChange={(value) => setAttributes({ network: value })}
                     />
 
-                    <TextControl
-                        label={__('URL chia sẻ', 'jankx')}
+                    <Text
+                        label={__('Share URL', 'jankx')}
                         value={url}
                         onChange={(value) => setAttributes({ url: value })}
                         help={__('Để trống để dùng URL của trang hiện tại', 'jankx')}
                     />
 
-                    <TextControl
-                        label={__('Tiêu đề chia sẻ', 'jankx')}
+                    <Text
+                        label={__('Share title', 'jankx')}
                         value={title}
                         onChange={(value) => setAttributes({ title: value })}
                         help={__('Để trống để dùng tiêu đề của trang hiện tại', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Hiển thị', 'jankx')} initialOpen={true}>
-                    <SelectControl
-                        label={__('Kích thước', 'jankx')}
+                <Panel title={__('Appearance', 'jankx')}>
+                    <Select
+                        label={__('Size', 'jankx')}
                         value={iconSize}
                         options={[
                             { label: __('Nhỏ', 'jankx'), value: 'small' },
@@ -72,33 +75,33 @@ const Edit = (props) => {
                         onChange={(value) => setAttributes({ iconSize: value })}
                     />
 
-                    <ToggleControl
-                        label={__('Hiển thị nhãn', 'jankx')}
+                    <Toggle
+                        label={__('Show label', 'jankx')}
                         checked={showLabel}
                         onChange={(value) => setAttributes({ showLabel: value })}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Tùy chỉnh', 'jankx')} initialOpen={false}>
-                    <p className="components-base-control__help">
-                        {__('Chèn block icon (Icon Picker, SVG Icon, hoặc Image) bên dưới để custom icon. Nếu không chèn, sẽ dùng icon mặc định hoặc icon text.', 'jankx')}
+                <Panel title={__('Custom icon', 'jankx')}>
+                    <p className="jankx-hint">
+                        {__('Add an Icon Picker, SVG Icon or Image block below to override the icon. Otherwise the network icon is used.', 'jankx')}
                     </p>
 
-                    <TextControl
-                        label={__('Icon tùy chỉnh (text)', 'jankx')}
+                    <Text
+                        label={__('Custom icon (text)', 'jankx')}
                         value={customIcon}
                         onChange={(value) => setAttributes({ customIcon: value })}
                         help={__('Chỉ dùng khi không chèn block icon', 'jankx')}
                     />
 
-                    <TextControl
-                        label={__('Nhãn tùy chỉnh', 'jankx')}
+                    <Text
+                        label={__('Custom label', 'jankx')}
                         value={customLabel}
                         onChange={(value) => setAttributes({ customLabel: value })}
                         help={__('Để trống để dùng nhãn mặc định', 'jankx')}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 <a

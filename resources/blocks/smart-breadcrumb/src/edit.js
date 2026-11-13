@@ -1,6 +1,5 @@
 import { __ } from '@wordpress/i18n';
 import {
-	InspectorControls,
 	BlockControls,
 	useBlockProps,
 	MediaUpload,
@@ -9,18 +8,14 @@ import {
 import { store as editorStore } from '@wordpress/editor';
 import ServerSideRender from '@wordpress/server-side-render';
 import {
-	SelectControl,
-	ToggleControl,
-	TextControl,
-	TextareaControl,
-	Panel,
-	PanelBody,
-	PanelRow,
 	Spinner,
-	RangeControl,
 	Button,
-	BaseControl,
 } from '@wordpress/components';
+import Inspector from '../../../shared/ui/Inspector';
+import Panel from '../../../shared/ui/Panel';
+import Field from '../../../shared/ui/Field';
+import { Range, Select, Text, Textarea, Toggle } from '../../../shared/ui/controls';
+import useBlockUi from '../../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import { getBreadcrumbStylePresetOptions } from './style-presets';
 import './editor.scss';
@@ -47,6 +42,7 @@ export default function Edit({ attributes, setAttributes }) {
 		className: [
 			'wp-block-jankx-smart-breadcrumb',
 			stylePreset && stylePreset !== 'default' ? `breadcrumb-style-${stylePreset}` : '',
+			useBlockUi(),
 		].filter(Boolean).join(' '),
 	});
 
@@ -78,19 +74,18 @@ export default function Edit({ attributes, setAttributes }) {
 	);
 
 	const controlssidebar = (
-		<InspectorControls>
-			<Panel>
-				<PanelBody title={__('Breadcrumb Settings', 'jankx')}>
-					<ToggleControl
-						label={__('Show Home Link', 'jankx')}
+		<Inspector>
+			<Panel title={__('Breadcrumb', 'jankx')} defaultOpen>
+					<Toggle
+						label={__('Show home link', 'jankx')}
 						help={__('Display home page link in breadcrumb', 'jankx')}
 						checked={showHome}
 						onChange={(value) => setAttributes({ showHome: value })}
 					/>
 					{showHome && (
 						<>
-							<SelectControl
-								label={__('Home Item Type', 'jankx')}
+							<Select
+								label={__('Home item type', 'jankx')}
 								value={homeItemType}
 								options={[
 									{ label: __('Text', 'jankx'), value: 'text' },
@@ -101,22 +96,22 @@ export default function Edit({ attributes, setAttributes }) {
 								onChange={(value) => setAttributes({ homeItemType: value })}
 							/>
 							{homeItemType === 'text' && (
-								<TextControl
-									label={__('Home Text', 'jankx')}
+								<Text
+									label={__('Home text', 'jankx')}
 									value={homeItemText}
 									onChange={(value) => setAttributes({ homeItemText: value })}
 								/>
 							)}
 							{homeItemType === 'css' && (
-								<TextControl
-									label={__('Icon Class', 'jankx')}
+								<Text
+									label={__('Icon class', 'jankx')}
 									help={__('e.g. fa fa-home', 'jankx')}
 									value={homeItemIcon}
 									onChange={(value) => setAttributes({ homeItemIcon: value })}
 								/>
 							)}
 							{homeItemType === 'svg' && (
-								<TextareaControl
+								<Textarea
 									label={__('SVG Code', 'jankx')}
 									help={__('Paste raw SVG code here', 'jankx')}
 									value={homeItemSvg}
@@ -124,7 +119,7 @@ export default function Edit({ attributes, setAttributes }) {
 								/>
 							)}
 							{homeItemType === 'image' && (
-								<BaseControl label={__('Home Image', 'jankx')}>
+								<Field label={__('Home image', 'jankx')}>
 									<MediaUploadCheck>
 										<MediaUpload
 											onSelect={(media) => setAttributes({ homeItemImage: { id: media.id, url: media.url } })}
@@ -134,93 +129,87 @@ export default function Edit({ attributes, setAttributes }) {
 												<div className="jankx-media-upload-preview">
 													{homeItemImage?.url ? (
 														<>
-															<img src={homeItemImage.url} alt="" style={{ maxWidth: '100%', display: 'block', marginBottom: '10px' }} />
-															<Button isSecondary onClick={open}>
-																{__('Replace Image', 'jankx')}
+															<img className="jankx-media-upload-preview__img" src={homeItemImage.url} alt="" />
+															<Button variant="secondary" onClick={open}>
+																{__('Replace image', 'jankx')}
 															</Button>
-															<Button isDestructive onClick={() => setAttributes({ homeItemImage: null })} style={{ marginLeft: '10px' }}>
+															<Button variant="secondary" isDestructive onClick={() => setAttributes({ homeItemImage: null })}>
 																{__('Remove', 'jankx')}
 															</Button>
 														</>
 													) : (
-														<Button isPrimary onClick={open}>
-															{__('Select Image', 'jankx')}
+														<Button variant="primary" onClick={open}>
+															{__('Select image', 'jankx')}
 														</Button>
 													)}
 												</div>
 											)}
 										/>
 									</MediaUploadCheck>
-								</BaseControl>
+								</Field>
 							)}
 
 							{homeItemType !== 'text' && (
-								<ToggleControl
-									label={__('Show Home Text', 'jankx')}
+								<Toggle
+									label={__('Show home text', 'jankx')}
 									checked={showHomeText}
 									onChange={(value) => setAttributes({ showHomeText: value })}
 								/>
 							)}
 
 							{showHomeText && homeItemType !== 'text' && (
-								<TextControl
-									label={__('Home Text', 'jankx')}
+								<Text
+									label={__('Home text', 'jankx')}
 									value={homeItemText}
 									onChange={(value) => setAttributes({ homeItemText: value })}
 								/>
 							)}
 						</>
 					)}
-					<TextControl
+					<Text
 						label={__('Separator', 'jankx')}
 						help={__('Character or symbol to separate breadcrumb items', 'jankx')}
 						value={separator}
 						onChange={(value) => setAttributes({ separator: value })}
 					/>
-					<ToggleControl
-						label={__('Show Current Page', 'jankx')}
+					<Toggle
+						label={__('Show current page', 'jankx')}
 						help={__('Display current page title in breadcrumb', 'jankx')}
 						checked={showCurrent}
 						onChange={(value) => setAttributes({ showCurrent: value })}
 					/>
-					<RangeControl
-						label={__('Maximum Depth', 'jankx')}
+					<Range
+						label={__('Maximum depth', 'jankx')}
 						help={__('Maximum number of breadcrumb levels to display', 'jankx')}
 						value={maxDepth}
 						onChange={(value) => setAttributes({ maxDepth: value })}
 						min={1}
 						max={5}
 					/>
-				</PanelBody>
 			</Panel>
-			<Panel>
-				<PanelBody
-					title={__('SEO Plugin Integration', 'jankx')}
+			<Panel
+					title={__('SEO integration', 'jankx')}
 					icon="admin-site"
-					initialOpen={false}
 				>
-					<ToggleControl
-						label={__('Use SEO Plugin Breadcrumb', 'jankx')}
+					<Toggle
+						label={__('Use SEO plugin breadcrumb', 'jankx')}
 						help={__('Try to use breadcrumb from installed SEO plugins (RankMath, Yoast, etc.)', 'jankx')}
 						checked={useSeoPlugin}
 						onChange={(value) => setAttributes({ useSeoPlugin: value })}
 					/>
-					<ToggleControl
-						label={__('Fallback to Custom Breadcrumb', 'jankx')}
+					<Toggle
+						label={__('Fallback to custom breadcrumb', 'jankx')}
 						help={__('Generate custom breadcrumb if SEO plugin breadcrumb is not available', 'jankx')}
 						checked={fallbackToCustom}
 						onChange={(value) => setAttributes({ fallbackToCustom: value })}
 					/>
-				</PanelBody>
 			</Panel>
-			<Panel>
-				<PanelBody
-					title={__('Styles', 'jankx')}
+			<Panel
+					title={__('Style', 'jankx')}
 					icon="admin-appearance"
-					initialOpen={false}
 				>
-					<SelectControl
-						label={__('Style Preset', 'jankx')}
+					<Select
+						label={__('Style preset', 'jankx')}
 						value={stylePreset}
 						options={getBreadcrumbStylePresetOptions().map(option => ({
 							label: __(option.label, 'jankx'),
@@ -228,9 +217,8 @@ export default function Edit({ attributes, setAttributes }) {
 						}))}
 						onChange={(value) => setAttributes({ stylePreset: value })}
 					/>
-				</PanelBody>
 			</Panel>
-		</InspectorControls>
+		</Inspector>
 	);
 
 	return (

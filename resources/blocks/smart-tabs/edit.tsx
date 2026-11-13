@@ -3,25 +3,23 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
-    InspectorControls,
     useBlockProps,
     useInnerBlocksProps,
     BlockControls,
     __experimentalUseMultipleOriginColorsAndGradients as useMultipleOriginColorsAndGradients, // eslint-disable-line
 } from '@wordpress/block-editor';
 import {
-    PanelBody,
-    SelectControl,
-    ToggleControl,
-    TextControl,
     Button,
-    BaseControl,
-    ColorPalette,
     GradientPicker,
-    __experimentalUnitControl as UnitControl, // eslint-disable-line
     ToolbarGroup,
     ToolbarButton,
 } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Select, Text, Toggle, Unit } from '../../shared/ui/controls';
+import Field from '../../shared/ui/Field';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { createBlock } from '@wordpress/blocks';
 import { plus } from '@wordpress/icons';
@@ -163,7 +161,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
     };
 
     const blockProps = useBlockProps({
-        className: `smart-tabs smart-tabs--${tabType} smart-tabs--style-${styleType}${hideTabsBorderBottom ? ' smart-tabs--hide-border-bottom' : ''}${centerNavigation ? ' smart-tabs--center-navigation' : ''}${hideTabContent ? ' smart-tabs--hide-content' : ''}`,
+        className: `smart-tabs smart-tabs--${tabType} smart-tabs--style-${styleType}${hideTabsBorderBottom ? ' smart-tabs--hide-border-bottom' : ''}${centerNavigation ? ' smart-tabs--center-navigation' : ''}${hideTabContent ? ' smart-tabs--hide-content' : ''} ${useBlockUi()}`.trim(),
     });
 
     const innerBlocksProps = useInnerBlocksProps(
@@ -250,9 +248,9 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                 </ToolbarGroup>
             </BlockControls>
 
-            <InspectorControls>
-                <PanelBody title={__('Tab Settings', 'jankx')} initialOpen={true}>
-                    <ToggleControl
+            <Inspector>
+                <Panel title={__('Tabs', 'jankx')} defaultOpen>
+                    <Toggle
                         label={__('Hide Tabs Border Bottom', 'jankx')}
                         checked={hideTabsBorderBottom}
                         onChange={(value: boolean) => setAttributes({ hideTabsBorderBottom: value })}
@@ -260,7 +258,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         __nextHasNoMarginBottom
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Center Navigation', 'jankx')}
                         checked={centerNavigation}
                         onChange={(value: boolean) => setAttributes({ centerNavigation: value })}
@@ -268,7 +266,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         __nextHasNoMarginBottom
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Hide Tab Content', 'jankx')}
                         checked={hideTabContent}
                         onChange={(value: boolean) => setAttributes({ hideTabContent: value })}
@@ -276,7 +274,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         __nextHasNoMarginBottom
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Tab Type', 'jankx')}
                         value={tabType}
                         options={[
@@ -286,7 +284,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         onChange={(value: string) => setAttributes({ tabType: value as 'horizontal' | 'vertical' })}
                         help={__('Choose the tab layout orientation', 'jankx')}
                     />
-                    <SelectControl
+                    <Select
                         label={__('Style Type', 'jankx')}
                         value={styleType}
                         options={[
@@ -302,7 +300,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         help={__('Choose the visual style for tabs', 'jankx')}
                     />
 
-                    <SelectControl
+                    <Select
                         label={__('Tab Alignment', 'jankx')}
                         value={tabAlignment}
                         options={[
@@ -316,25 +314,22 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         }
                         help={__('Align tabs horizontally', 'jankx')}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Active Tab Styles', 'jankx')} initialOpen={false}>
-                    <BaseControl label={__('Text color', 'jankx')}>
-                        <ColorPalette
-                            value={activeTabTextColor}
-                            onChange={(value: string | undefined) =>
-                                setAttributes({ activeTabTextColor: value || '' })
-                            }
-                        />
-                    </BaseControl>
+                <Panel title={__('Active tab', 'jankx')} >
+                    <ColorField
+                        label={__('Text color', 'jankx')}
+                        value={activeTabTextColor}
+                        onChange={(value?: string) => setAttributes({ activeTabTextColor: value || '' })}
+                    />
 
-                    <BaseControl label={__('Background', 'jankx')}>
-                        <ColorPalette
-                            value={activeTabBackgroundColor}
-                            onChange={(value: string | undefined) =>
-                                setAttributes({ activeTabBackgroundColor: value || '' })
-                            }
-                        />
+                    <ColorField
+                        label={__('Background', 'jankx')}
+                        value={activeTabBackgroundColor}
+                        onChange={(value?: string) => setAttributes({ activeTabBackgroundColor: value || '' })}
+                    />
+
+                    <Field label={__('Gradient', 'jankx')}>
                         <GradientPicker
                             value={activeTabGradient || undefined}
                             onChange={(value: string | undefined) =>
@@ -342,9 +337,9 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                             }
                             gradients={gradients}
                         />
-                    </BaseControl>
+                    </Field>
 
-                    <SelectControl
+                    <Select
                         label={__('Border style', 'jankx')}
                         value={activeTabBorderStyle || 'solid'}
                         options={[
@@ -362,7 +357,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         help={__('Border style of the active tab.', 'jankx')}
                     />
 
-                    <UnitControl
+                    <Unit
                         label={__('Border width', 'jankx')}
                         value={activeTabBorderWidth}
                         onChange={(value: string | undefined) =>
@@ -371,18 +366,15 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                         units={[{ value: 'px', label: 'px' }]}
                     />
 
-                    <BaseControl label={__('Border color', 'jankx')}>
-                        <ColorPalette
-                            value={activeTabBorderColor}
-                            onChange={(value: string | undefined) =>
-                                setAttributes({ activeTabBorderColor: value || '' })
-                            }
-                        />
-                    </BaseControl>
-                </PanelBody>
+                    <ColorField
+                        label={__('Border color', 'jankx')}
+                        value={activeTabBorderColor}
+                        onChange={(value?: string) => setAttributes({ activeTabBorderColor: value || '' })}
+                    />
+                </Panel>
 
-                <PanelBody title={__('Label Settings', 'jankx')} initialOpen={false}>
-                    <ToggleControl
+                <Panel title={__('Label', 'jankx')} >
+                    <Toggle
                         label={__('Show Label', 'jankx')}
                         checked={showLabel}
                         onChange={(value: boolean) => setAttributes({ showLabel: value })}
@@ -391,7 +383,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                     />
 
                     {showLabel && (
-                        <TextControl
+                        <Text
                             label={__('Label Text', 'jankx')}
                             value={label}
                             onChange={(value: string) => setAttributes({ label: value })}
@@ -399,8 +391,8 @@ export default function Edit({ attributes, setAttributes, clientId }: SmartTabsP
                             help={__('Text to display as label before tabs', 'jankx')}
                         />
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <BlockControls>
                 <ToolbarGroup>

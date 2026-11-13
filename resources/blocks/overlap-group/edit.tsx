@@ -1,14 +1,11 @@
-import { useBlockProps, InnerBlocks, InspectorControls } from '@wordpress/block-editor';
-import {
-	__experimentalUnitControl as UnitControl,
-	BaseControl,
-	Button,
-	PanelBody,
-	RangeControl,
-	SelectControl,
-	TextControl,
-	ToggleControl,
-} from '@wordpress/components';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
+import { Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import Field from '../../shared/ui/Field';
+import { Range, Select, Text, Toggle, Unit } from '../../shared/ui/controls';
+import { Hint, SubHeading } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useDispatch } from '@wordpress/data';
 import { useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -74,7 +71,7 @@ function OffsetControl({
 	};
 
 	return (
-		<UnitControl
+		<Unit
 			label={SIDE_LABELS[side]}
 			value={value !== undefined ? `${value}${unit}` : ''}
 			onChange={onChange}
@@ -101,7 +98,7 @@ function NudgePad({
 	};
 
 	return (
-		<BaseControl label={__('Move', 'jankx')}>
+		<Field label={__('Move', 'jankx')}>
 			<div className="jankx-overlap-group__nudge-grid">
 				<span />
 				<Button
@@ -129,14 +126,14 @@ function NudgePad({
 				/>
 				<span />
 			</div>
-			<SelectControl
+			<Select
 				label={__('Nudge step', 'jankx')}
 				value={String(step)}
 				options={NUDGE_STEPS.map((n) => ({ value: String(n), label: `${n}px` }))}
 				onChange={(next) => setAttributes({ dragStep: parseInt(next, 10) })}
 				__nextHasNoMarginBottom
 			/>
-		</BaseControl>
+		</Field>
 	);
 }
 
@@ -149,7 +146,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 	const [isDragging, setIsDragging] = useState(false);
 
 	const blockProps = useBlockProps({
-		className: buildClassName(attributes),
+		className: `${buildClassName(attributes)} ${useBlockUi()}`.trim(),
 		style: buildInlineStyle(attributes) as never,
 	});
 
@@ -206,15 +203,15 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 				<InnerBlocks />
 			</div>
 
-			<InspectorControls>
-				<PanelBody title={__('Overlap Settings', 'jankx')} initialOpen={true}>
-					<p className="components-base-control__help">
+			<Inspector>
+				<Panel title={__('Overlap', 'jankx')} defaultOpen>
+					<Hint>
 						{__(
 							'Kéo thanh di chuyển trên block hoặc dùng các nút bên dưới để đẩy block đè lên các section khác.',
 							'jankx'
 						)}
-					</p>
-					<SelectControl
+					</Hint>
+					<Select
 						label={__('Position type', 'jankx')}
 						value={positionType}
 						options={[
@@ -236,10 +233,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 						<>
 							<NudgePad attributes={attributes} setAttributes={setAttributes} />
 
-							<hr className="components-divider" style={{ border: 0, borderTop: '1px solid #ccc', margin: '8px 0' }} />
-							<p className="components-base-control__help">
-								{__('Offsets', 'jankx')}
-							</p>
+							<SubHeading>{__('Offsets', 'jankx')}</SubHeading>
 							{OFFSET_SIDES.map((side) => (
 								<OffsetControl
 									key={side}
@@ -248,7 +242,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 									setAttributes={setAttributes}
 								/>
 							))}
-							<RangeControl
+							<Range
 								label={__('Z-index', 'jankx')}
 								value={attributes.zIndex ?? 0}
 								onChange={(zIndex) => setAttributes({ zIndex })}
@@ -260,7 +254,7 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 
 					<hr className="components-divider" style={{ border: 0, borderTop: '1px solid #ccc', margin: '8px 0' }} />
 
-					<RangeControl
+					<Range
 						label={__('Pull up to overlap section above', 'jankx')}
 						value={attributes.pullUp ?? 0}
 						onChange={(pullUp) => setAttributes({ pullUp })}
@@ -268,25 +262,25 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 						max={MAX_PULL_UP}
 						help={__('Applies a negative top margin (px) so this group climbs over the section above it.', 'jankx')}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Size', 'jankx')} initialOpen={false}>
-					<TextControl
+				<Panel title={__('Size', 'jankx')} >
+					<Text
 						label={__('Width', 'jankx')}
 						value={attributes.width || ''}
 						placeholder={__('e.g. 400px, 60%, 80rem', 'jankx')}
 						onChange={(width) => setAttributes({ width: width || undefined })}
 					/>
-					<TextControl
+					<Text
 						label={__('Max width', 'jankx')}
 						value={attributes.maxWidth || ''}
 						placeholder={__('e.g. 1200px, 80rem, 100%', 'jankx')}
 						onChange={(maxWidth) => setAttributes({ maxWidth: maxWidth || undefined })}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Container', 'jankx')} initialOpen={false}>
-					<SelectControl
+				<Panel title={__('Container', 'jankx')} >
+					<Select
 						label={__('HTML tag', 'jankx')}
 						value={tagName}
 						options={[
@@ -298,15 +292,15 @@ export default function Edit({ attributes, setAttributes, clientId }: EditProps)
 						]}
 						onChange={(tagName) => setAttributes({ tagName })}
 					/>
-					<ToggleControl
+					<Toggle
 						label={__('Lock inner blocks', 'jankx')}
 						checked={attributes.templateLock === 'all'}
 						onChange={(locked) =>
 							setAttributes({ templateLock: locked ? 'all' : false })
 						}
 					/>
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 		</>
 	);
 }

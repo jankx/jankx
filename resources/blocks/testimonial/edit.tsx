@@ -1,6 +1,10 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, RichText, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { PanelBody, RangeControl, TextControl, Button } from '@wordpress/components';
+import { useBlockProps, RichText, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
+import { Button } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Range, Text } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useSelect } from '@wordpress/data';
 import type { TestimonialProps } from './types';
 
@@ -18,7 +22,7 @@ export default function Edit({ attributes, setAttributes, context }: Testimonial
   } = attributes;
 
   const blockProps = useBlockProps({
-    className: `jankx-testimonial-editor ${className || ''}`.trim(),
+    className: `jankx-testimonial-editor ${useBlockUi()} ${className || ''}`.trim(),
   });
 
   const media = useSelect(
@@ -35,28 +39,28 @@ export default function Edit({ attributes, setAttributes, context }: Testimonial
 
   return (
     <div {...blockProps}>
-      <InspectorControls>
-        <PanelBody title={__('Testimonial', 'jankx')} initialOpen={true}>
-          <TextControl label={__('Author', 'jankx')} value={author || ''} onChange={(v) => setAttributes({ author: v })} />
-          <TextControl label={__('Role', 'jankx')} value={role || ''} onChange={(v) => setAttributes({ role: v })} />
-          <TextControl label={__('Company', 'jankx')} value={company || ''} onChange={(v) => setAttributes({ company: v })} />
-          <TextControl label={__('Date', 'jankx')} value={date || ''} onChange={(v) => setAttributes({ date: v })} />
-          <RangeControl label={__('Rating', 'jankx')} value={rating || 0} min={0} max={5} onChange={(v) => setAttributes({ rating: v })} />
-          <TextControl label={__('Link', 'jankx')} value={link || ''} onChange={(v) => setAttributes({ link: v })} />
+      <Inspector>
+        <Panel title={__('Testimonial', 'jankx')} defaultOpen>
+          <Text label={__('Author', 'jankx')} value={author || ''} onChange={(v: string) => setAttributes({ author: v })} />
+          <Text label={__('Role', 'jankx')} value={role || ''} onChange={(v: string) => setAttributes({ role: v })} />
+          <Text label={__('Company', 'jankx')} value={company || ''} onChange={(v: string) => setAttributes({ company: v })} />
+          <Text label={__('Date', 'jankx')} value={date || ''} onChange={(v: string) => setAttributes({ date: v })} />
+          <Range label={__('Rating', 'jankx')} value={rating || 0} min={0} max={5} onChange={(v?: number) => setAttributes({ rating: v })} />
+          <Text label={__('Link', 'jankx')} value={link || ''} onChange={(v: string) => setAttributes({ link: v })} />
           <MediaUploadCheck>
             <MediaUpload
               onSelect={(media: any) => setAttributes({ avatarId: media?.id || 0 })}
               allowedTypes={['image']}
               value={avatarId || 0}
-              render={({ open }) => (
-                <Button variant="primary" onClick={open}>
-                  {avatarId ? __('Change Avatar', 'jankx') : __('Select Avatar', 'jankx')}
+              render={({ open }: { open: () => void }) => (
+                <Button variant="secondary" onClick={open}>
+                  {avatarId ? __('Change image', 'jankx') : __('Select image', 'jankx')}
                 </Button>
               )}
             />
           </MediaUploadCheck>
-        </PanelBody>
-      </InspectorControls>
+        </Panel>
+      </Inspector>
       <div className={itemClasses}>
         <div className="testimonial-header">
             {avatarId && media?.source_url ? (

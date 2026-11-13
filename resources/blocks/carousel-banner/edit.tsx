@@ -1,15 +1,11 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, MediaUpload, MediaUploadCheck, useInnerBlocksProps, InnerBlocks } from '@wordpress/block-editor';
-import {
-  PanelBody,
-  Button,
-  TextControl,
-  SelectControl,
-  RangeControl,
-  ToggleControl,
-  ColorPicker,
-  Placeholder
-} from '@wordpress/components';
+import { useBlockProps, MediaUpload, MediaUploadCheck, useInnerBlocksProps, InnerBlocks } from '@wordpress/block-editor';
+import { Button, Placeholder } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import ColorField from '../../shared/ui/ColorField';
+import { Range, Select, Text } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import type { CarouselBannerProps } from './types';
 
 const BANNER_TEMPLATE: [string, Record<string, unknown>, [string, Record<string, unknown>][]?][] = [
@@ -36,7 +32,7 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
   } = attributes;
 
   const blockProps = useBlockProps({
-    className: `embla__slide embla-banner embla-banner--${bannerStyle} text-${textAlign} text-position-${textPosition} image-size-${imageSize}`
+    className: `embla__slide embla-banner embla-banner--${bannerStyle} text-${textAlign} text-position-${textPosition} image-size-${imageSize} ${useBlockUi()}`.trim()
   });
 
   const innerBlocksProps = useInnerBlocksProps(
@@ -80,8 +76,8 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
 
   return (
     <div {...blockProps}>
-      <InspectorControls>
-        <PanelBody title={__('Image Settings', 'jankx')} initialOpen={true}>
+      <Inspector>
+        <Panel title={__('Image', 'jankx')} defaultOpen>
           <MediaUploadCheck>
             <MediaUpload
               onSelect={onSelectImage}
@@ -93,7 +89,7 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
                   onClick={open}
                   style={{ width: '100%', marginBottom: '10px' }}
                 >
-                  {imageUrl ? __('Change Image', 'jankx') : __('Select Image', 'jankx')}
+                  {imageUrl ? __('Change image', 'jankx') : __('Select image', 'jankx')}
                 </Button>
               )}
             />
@@ -106,14 +102,14 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
               onClick={removeImage}
               style={{ width: '100%' }}
             >
-              {__('Remove Image', 'jankx')}
+              {__('Remove image', 'jankx')}
             </Button>
           )}
 
           {imageUrl && (
             <>
-              <SelectControl
-                label={__('Image Size', 'jankx')}
+              <Select
+                label={__('Fit', 'jankx')}
                 value={imageSize}
                 options={[
                   { label: __('Cover', 'jankx'), value: 'cover' },
@@ -121,30 +117,30 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
                   { label: __('Fullwidth', 'jankx'), value: 'fullwidth' }
                 ]}
                 onChange={(val: string) => setAttributes({ imageSize: val as 'contain' | 'cover' | 'fullwidth' })}
-                help={__('Cover: Fill entire area, Contain: Fit entire image, Fullwidth: Stretch to 100% width and height', 'jankx')}
+                help={__('Cover fills the banner, Contain fits the whole image, Fullwidth stretches to the edges.', 'jankx')}
               />
 
-              <TextControl
-                label={__('Alt Text', 'jankx')}
+              <Text
+                label={__('Alt text', 'jankx')}
                 value={imageAlt}
                 onChange={(val: string) => setAttributes({ imageAlt: val })}
                 help={__('Describe the image for accessibility', 'jankx')}
               />
             </>
           )}
-        </PanelBody>
+        </Panel>
 
-        <PanelBody title={__('Link Settings', 'jankx')} initialOpen={false}>
-          <TextControl
+        <Panel title={__('Link', 'jankx')}>
+          <Text
             label={__('Link URL', 'jankx')}
             value={linkUrl}
             onChange={(val: string) => setAttributes({ linkUrl: val })}
             placeholder={__('https://example.com', 'jankx')}
-            help={__('Optional link for the banner', 'jankx')}
+            help={__('Optional link applied to the whole banner.', 'jankx')}
           />
 
-          <SelectControl
-            label={__('Link Target', 'jankx')}
+          <Select
+            label={__('Open in', 'jankx')}
             value={linkTarget}
             options={[
               { label: __('Same Window', 'jankx'), value: '_self' },
@@ -152,11 +148,11 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
             ]}
             onChange={(val: string) => setAttributes({ linkTarget: val as '_self' | '_blank' })}
           />
-        </PanelBody>
+        </Panel>
 
-        <PanelBody title={__('Style Settings', 'jankx')} initialOpen={false}>
-          <SelectControl
-            label={__('Banner Style', 'jankx')}
+        <Panel title={__('Style', 'jankx')}>
+          <Select
+            label={__('Shape', 'jankx')}
             value={bannerStyle}
             options={[
               { label: __('Banner', 'jankx'), value: 'banner' },
@@ -167,19 +163,19 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
           />
 
           {bannerStyle === 'circles' && (
-            <RangeControl
+            <Range
               label={__('Height (px)', 'jankx')}
               value={height || 0}
               onChange={(val: number) => setAttributes({ height: val || 0 })}
               min={50}
               max={1000}
               step={10}
-              help={__('Set height for circle banner. Width will automatically match height.', 'jankx')}
+              help={__('Circle banners keep a 1:1 ratio, so width follows height.', 'jankx')}
             />
           )}
 
-          <SelectControl
-            label={__('Content Alignment', 'jankx')}
+          <Select
+            label={__('Content alignment', 'jankx')}
             value={textAlign}
             options={[
               { label: __('Left', 'jankx'), value: 'left' },
@@ -189,8 +185,8 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
             onChange={(val: string) => setAttributes({ textAlign: val as 'left' | 'center' | 'right' })}
           />
 
-          <SelectControl
-            label={__('Content Position', 'jankx')}
+          <Select
+            label={__('Content position', 'jankx')}
             value={textPosition}
             options={[
               { label: __('Top', 'jankx'), value: 'top' },
@@ -200,26 +196,23 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
             onChange={(val: string) => setAttributes({ textPosition: val as 'top' | 'middle' | 'bottom' })}
           />
 
-          <RangeControl
-            label={__('Overlay Opacity', 'jankx')}
+          <Range
+            label={__('Overlay opacity', 'jankx')}
             value={overlayOpacity}
             onChange={(val: number) => setAttributes({ overlayOpacity: val })}
             min={0}
             max={1}
             step={0.1}
-            help={__('Darkness of overlay over image (0 = none, 1 = fully dark)', 'jankx')}
+            help={__('0 = no overlay, 1 = fully dark.', 'jankx')}
           />
 
-          <div>
-            <label>{__('Overlay Color', 'jankx')}</label>
-            <ColorPicker
-              color={overlayColor}
-              onChange={(val: string) => setAttributes({ overlayColor: val })}
-              disableAlpha={false}
-            />
-          </div>
-        </PanelBody>
-      </InspectorControls>
+          <ColorField
+            label={__('Overlay color', 'jankx')}
+            value={overlayColor}
+            onChange={(value?: string) => setAttributes({ overlayColor: value || '' })}
+          />
+        </Panel>
+      </Inspector>
 
       {/* Background image layer */}
       {imageUrl ? (
@@ -232,7 +225,7 @@ export default function Edit({ attributes, setAttributes }: CarouselBannerProps)
         <Placeholder
           icon="format-image"
           label={__('Carousel Banner', 'jankx')}
-          instructions={__('Select a background image using the settings panel →', 'jankx')}
+          instructions={__('Choose a background image in the sidebar.', 'jankx')}
           className="embla-banner__placeholder"
         >
           <MediaUploadCheck>

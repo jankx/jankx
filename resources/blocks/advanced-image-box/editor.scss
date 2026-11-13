@@ -2,8 +2,7 @@
  * Advanced Image Box - Editor Styles
  */
 
-// Import Animate.css for animations in editor
-@import url('https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css');
+// Animate.css is self-hosted and enqueued for the editor via inc/assets.php.
 
 .block-editor-block-list__layout {
 	.wp-block-jankx-advanced-image-box {

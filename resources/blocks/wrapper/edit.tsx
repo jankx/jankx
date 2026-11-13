@@ -1,16 +1,11 @@
 
-import { useBlockProps, InnerBlocks, InspectorControls } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	RangeControl,
-	SelectControl,
-	ToggleControl,
-	TextControl,
-	Button,
-	Tooltip,
-} from '@wordpress/components';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
-import { useState } from '@wordpress/element';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
+import { DeviceTabs, ResponsiveRange } from '../../shared/ui/ResponsiveControl';
+import useBlockUi from '../../shared/ui/useBlockUi';
 
 const TAG_OPTIONS = [
 	{ label: 'div', value: 'div' },
@@ -47,102 +42,79 @@ function buildWrapperInlineStyles(attrs: any): Record<string, string> {
 	return styles;
 }
 
-const DEVICE_KEYS = {
-	ultrawide: 'paddingUltrawide',
+const PADDING_ATTRIBUTE = {
 	desktop: 'paddingDesktop',
 	tablet: 'paddingTablet',
 	mobile: 'paddingMobile',
+	ultrawide: 'paddingUltrawide',
 } as const;
 
-const MARGIN_DEVICE_KEYS = {
-	ultrawide: 'marginUltrawide',
+const MARGIN_ATTRIBUTE = {
 	desktop: 'marginDesktop',
 	tablet: 'marginTablet',
 	mobile: 'marginMobile',
+	ultrawide: 'marginUltrawide',
 } as const;
 
-function DeviceSwitcher({ value, onChange }: { value: string; onChange: (d: string) => void }) {
-	const devices = [
-		{ name: 'ultrawide', label: 'Ultrawide' },
-		{ name: 'desktop', label: 'Desktop' },
-		{ name: 'tablet', label: 'Tablet' },
-		{ name: 'mobile', label: 'Mobile' },
-	];
-	return (
-		<div style={{ display: 'flex', gap: 2, marginBottom: 12 }}>
-			{devices.map((d) => (
-				<Tooltip key={d.name} text={d.label}>
-					<Button
-						size="small"
-						variant={value === d.name ? 'primary' : 'secondary'}
-						onClick={() => onChange(d.name)}
-					>
-						{d.name.charAt(0).toUpperCase()}
-					</Button>
-				</Tooltip>
-			))}
-		</div>
-	);
-}
-
 export default function Edit({ attributes, setAttributes }: any) {
-	const [paddingDevice, setPaddingDevice] = useState('desktop');
-	const [marginDevice, setMarginDevice] = useState('desktop');
-
 	const blockProps = useBlockProps({
-		className: buildBlockClasses(attributes).join(' '),
+		className: `${buildBlockClasses(attributes).join(' ')} ${useBlockUi()}`.trim(),
 		style: buildWrapperInlineStyles(attributes) as any,
 	});
 
 	return (
 		<div {...blockProps}>
 			{/* Default Settings Sidebar */}
-			<InspectorControls>
-				<PanelBody title={__('Layout', 'jankx')} initialOpen={true}>
-					<SelectControl
-						label={__('HTML Tag', 'jankx')}
+			<Inspector>
+				<Panel title={__('Layout', 'jankx')} defaultOpen>
+					<Select
+						label={__('HTML tag', 'jankx')}
 						value={attributes.tagName}
 						options={TAG_OPTIONS}
 						onChange={(tagName) => setAttributes({ tagName })}
 					/>
-					<TextControl
-						label={__('Max Width', 'jankx')}
+					<Text
+						label={__('Max width', 'jankx')}
 						value={attributes.maxWidth || ''}
 						placeholder="e.g. 1200px, 80rem, 100%"
 						onChange={(val) => setAttributes({ maxWidth: val || undefined })}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Padding', 'jankx')} initialOpen={false}>
-					<DeviceSwitcher value={paddingDevice} onChange={setPaddingDevice} />
-					<RangeControl
-						value={attributes[DEVICE_KEYS[paddingDevice]] || 0}
-						onChange={(val) => setAttributes({ [DEVICE_KEYS[paddingDevice]]: val })}
+				<Panel title={__('Padding', 'jankx')}>
+					<DeviceTabs />
+					<ResponsiveRange
+						label={__('Padding', 'jankx')}
+						attributes={attributes}
+						attribute={PADDING_ATTRIBUTE}
+						setAttributes={setAttributes}
 						min={0}
 						max={200}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Margin', 'jankx')} initialOpen={false}>
-					<DeviceSwitcher value={marginDevice} onChange={setMarginDevice} />
-					<RangeControl
-						value={attributes[MARGIN_DEVICE_KEYS[marginDevice]] || 0}
-						onChange={(val) => setAttributes({ [MARGIN_DEVICE_KEYS[marginDevice]]: val })}
+				<Panel title={__('Margin', 'jankx')}>
+					<DeviceTabs />
+					<ResponsiveRange
+						label={__('Margin', 'jankx')}
+						attributes={attributes}
+						attribute={MARGIN_ATTRIBUTE}
+						setAttributes={setAttributes}
 						min={0}
 						max={200}
 					/>
-				</PanelBody>
+				</Panel>
 
-				<PanelBody title={__('Visibility', 'jankx')} initialOpen={false}>
-					<ToggleControl label={__('Hide on Ultrawide', 'jankx')} checked={attributes.hideOnUltrawide} onChange={(val) => setAttributes({ hideOnUltrawide: val })} />
-					<ToggleControl label={__('Hide on Desktop', 'jankx')} checked={attributes.hideOnDesktop} onChange={(val) => setAttributes({ hideOnDesktop: val })} />
-					<ToggleControl label={__('Hide on Tablet', 'jankx')} checked={attributes.hideOnTablet} onChange={(val) => setAttributes({ hideOnTablet: val })} />
-					<ToggleControl label={__('Hide on Mobile', 'jankx')} checked={attributes.hideOnMobile} onChange={(val) => setAttributes({ hideOnMobile: val })} />
-				</PanelBody>
+				<Panel title={__('Visibility', 'jankx')}>
+					<Toggle label={__('Hide on ultrawide', 'jankx')} checked={attributes.hideOnUltrawide} onChange={(val) => setAttributes({ hideOnUltrawide: val })} />
+					<Toggle label={__('Hide on desktop', 'jankx')} checked={attributes.hideOnDesktop} onChange={(val) => setAttributes({ hideOnDesktop: val })} />
+					<Toggle label={__('Hide on tablet', 'jankx')} checked={attributes.hideOnTablet} onChange={(val) => setAttributes({ hideOnTablet: val })} />
+					<Toggle label={__('Hide on mobile', 'jankx')} checked={attributes.hideOnMobile} onChange={(val) => setAttributes({ hideOnMobile: val })} />
+				</Panel>
 
-				<PanelBody title={__('Utilities', 'jankx')} initialOpen={false}>
-					<SelectControl
-						label={__('Render Mode', 'jankx')}
+				<Panel title={__('Utilities', 'jankx')}>
+					<Select
+						label={__('Render mode', 'jankx')}
 						value={attributes.renderMode}
 						options={[
 							{ label: 'Dynamic (SSR)', value: 'dynamic' },
@@ -151,8 +123,8 @@ export default function Edit({ attributes, setAttributes }: any) {
 						onChange={(val) => setAttributes({ renderMode: val })}
 						help={__('Choose how this block should be rendered.', 'jankx')}
 					/>
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 			<InnerBlocks />
 		</div>
 	);

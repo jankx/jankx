@@ -1,15 +1,13 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import { useBlockProps } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
-import {
-    PanelBody,
-    TextControl,
-    ToggleControl,
-    CheckboxControl,
-    SelectControl,
-    Spinner,
-} from '@wordpress/components';
+import { Spinner } from '@wordpress/components';
 import { useState, useEffect } from '@wordpress/element';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Checkbox, Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 
 interface TermPostCountAttributes {
     postTypes: string[];
@@ -140,7 +138,7 @@ export default function Edit({ attributes, setAttributes, context }: TermPostCou
 
     // --- render ---
     const blockProps = useBlockProps({
-        className: 'jankx-term-post-count',
+        className: useBlockUi('jankx-term-post-count'),
     });
 
     const displayCount = isTemplateContext ? 24 : (count ?? 0);
@@ -155,15 +153,15 @@ export default function Edit({ attributes, setAttributes, context }: TermPostCou
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Term Post Count Settings', 'jankx')} initialOpen={true}>
+            <Inspector>
+                <Panel title={__('Counting', 'jankx')} defaultOpen>
                     <div className="term-post-count__post-types">
-                        <strong>{__('Post types cần đếm', 'jankx')}</strong>
-                        <p className="term-post-count__post-types-help">
-                            {__('Chọn 1 hoặc nhiều post types. Để trống = dùng term count mặc định (tất cả post types).', 'jankx')}
-                        </p>
+                        <strong>{__('Post types to count', 'jankx')}</strong>
+                        <Hint>
+                            {__('Leave empty to use the term count across all post types.', 'jankx')}
+                        </Hint>
                         {(postTypesList ?? []).map((pt: any) => (
-                            <CheckboxControl
+                            <Checkbox
                                 key={pt.slug}
                                 label={pt.name || pt.slug}
                                 checked={selectedPostTypes.includes(pt.slug)}
@@ -171,27 +169,27 @@ export default function Edit({ attributes, setAttributes, context }: TermPostCou
                             />
                         ))}
                     </div>
-                    <ToggleControl
-                        label={__('Hiển thị nhãn', 'jankx')}
+                    <Toggle
+                        label={__('Show label', 'jankx')}
                         checked={showLabel}
                         onChange={(val: boolean) => setAttributes({ showLabel: val })}
                     />
                     {showLabel && (
                         <>
-                            <TextControl
-                                label={__('Nhãn số ít (vd: bài viết)', 'jankx')}
+                            <Text
+                                label={__('Singular label', 'jankx')}
                                 value={labelSingular}
                                 onChange={(val: string) => setAttributes({ labelSingular: val })}
                                 placeholder={__('bài viết', 'jankx')}
                             />
-                            <TextControl
-                                label={__('Nhãn số nhiều (vd: bài viết)', 'jankx')}
+                            <Text
+                                label={__('Plural label', 'jankx')}
                                 value={labelPlural}
                                 onChange={(val: string) => setAttributes({ labelPlural: val })}
                                 placeholder={__('bài viết', 'jankx')}
                             />
-                            <SelectControl
-                                label={__('Vị trí nhãn', 'jankx')}
+                            <Select
+                                label={__('Label position', 'jankx')}
                                 value={labelPosition}
                                 options={[
                                     { label: __('Sau số (vd: 12 bài viết)', 'jankx'), value: 'after' },
@@ -201,33 +199,33 @@ export default function Edit({ attributes, setAttributes, context }: TermPostCou
                             />
                         </>
                     )}
-                    <ToggleControl
-                        label={__('Hiển thị khi bằng 0', 'jankx')}
+                    <Toggle
+                        label={__('Show when zero', 'jankx')}
                         checked={showZero}
                         onChange={(val: boolean) => setAttributes({ showZero: val })}
                     />
                     {showZero && (
-                        <TextControl
-                            label={__('Văn bản khi bằng 0', 'jankx')}
+                        <Text
+                            label={__('Zero text', 'jankx')}
                             value={zeroText}
                             onChange={(val: string) => setAttributes({ zeroText: val })}
                             placeholder={__('Để trống = hiển thị số 0', 'jankx')}
                         />
                     )}
-                    <TextControl
-                        label={__('Prefix (trước số)', 'jankx')}
+                    <Text
+                        label={__('Prefix', 'jankx')}
                         value={prefix}
                         onChange={(val: string) => setAttributes({ prefix: val })}
                         placeholder={__('vd: Có ', 'jankx')}
                     />
-                    <TextControl
-                        label={__('Suffix (sau số)', 'jankx')}
+                    <Text
+                        label={__('Suffix', 'jankx')}
                         value={suffix}
                         onChange={(val: string) => setAttributes({ suffix: val })}
                         placeholder={__('vd:  hành trình', 'jankx')}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <span {...blockProps}>
                 {isLoading ? (

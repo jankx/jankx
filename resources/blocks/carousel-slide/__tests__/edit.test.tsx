@@ -35,7 +35,9 @@ jest.mock('@wordpress/i18n', () => ({
     __: (text: string) => text,
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ title, children }: any) => <div><h2>{title}</h2>{children}</div>,
     SelectControl: ({ label, value, options, onChange }: any) => (
         <label>
@@ -62,6 +64,7 @@ jest.mock('@wordpress/components', () => ({
         </label>
     ),
 }));
+});
 
 describe('CarouselSlide Edit', () => {
     const defaultAttributes = {
@@ -82,13 +85,13 @@ describe('CarouselSlide Edit', () => {
         render(<Edit {...defaultProps} />);
         
         expect(screen.getByTestId('inner-blocks')).toBeInTheDocument();
-        expect(screen.getByTestId('select-Background Image Size')).toHaveValue('cover');
+        expect(screen.getByTestId('select-Fit')).toHaveValue('cover');
     });
 
     it('should update image size', () => {
         render(<Edit {...defaultProps} />);
         
-        const select = screen.getByTestId('select-Background Image Size');
+        const select = screen.getByTestId('select-Fit');
         fireEvent.change(select, { target: { value: 'contain' } });
         
         expect(defaultProps.setAttributes).toHaveBeenCalledWith({ imageSize: 'contain' });

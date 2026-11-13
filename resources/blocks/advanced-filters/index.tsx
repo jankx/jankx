@@ -2,18 +2,14 @@ import { registerBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import {
     useBlockProps,
-    InspectorControls,
     InnerBlocks,
 } from '@wordpress/block-editor';
-import {
-    PanelBody,
-    ToggleControl,
-    SelectControl,
-    TextControl,
-    Button,
-    Placeholder,
-    Spinner,
-} from '@wordpress/components';
+import { Button, Placeholder, Spinner } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
+import { Hint, Warning } from '../../shared/ui/Typography';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import ServerSideRender from '@wordpress/server-side-render';
@@ -158,7 +154,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
     }, [blockId, clientId, setAttributes]);
 
     // Use blockProps without additional classes since PHP render already includes full wrapper
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: useBlockUi() });
 
     // Đồng bộ filters từ block con lên attributes để render PHP/SSR
     useEffect(() => {
@@ -277,21 +273,21 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Target Blocks', 'jankx')} initialOpen={true}>
+            <Inspector>
+                <Panel title={__('Target blocks', 'jankx')} defaultOpen>
                     {loadingBlocks ? (
                         <Spinner />
                     ) : (
                         <>
-                            <p>{__('Select Dynamic Data Layout blocks to filter:', 'jankx')}</p>
+                            <Hint>{__('Select the layout blocks to filter.', 'jankx')}</Hint>
                             {availableBlocks.length === 0 ? (
                                 <Placeholder>
-                                    <p>{__('No Dynamic Data Layout blocks found in this page. Add a Dynamic Data Layout block to this page first.', 'jankx')}</p>
+                                    <Hint>{__('No Dynamic Data Layout blocks found on this page. Add one first.', 'jankx')}</Hint>
                                 </Placeholder>
                             ) : (
-                                <div style={{ marginTop: '10px' }}>
-                                    <SelectControl
-                                        label={__('Target Block(s)', 'jankx')}
+                                <div>
+                                    <Select
+                                        label={__('Target block', 'jankx')}
                                         value={targetBlockIds.length > 0 ? targetBlockIds[0] : ''}
                                         options={[
                                             { label: __('-- Select Block --', 'jankx'), value: '' },
@@ -315,9 +311,9 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                                         help={__('Select the Dynamic Data Layout block you want to filter.', 'jankx')}
                                     />
                                     {targetBlockIds.length > 0 && (
-                                        <div style={{ marginTop: '10px', padding: '10px', backgroundColor: '#f0f0f1', borderRadius: '4px' }}>
-                                            <strong>{__('Selected:', 'jankx')}</strong>
-                                            <ul style={{ margin: '5px 0', paddingLeft: '20px' }}>
+                                        <div className="jankx-inline-box">
+                                            <strong>{__('Selected', 'jankx')}</strong>
+                                            <ul className="jankx-inline-list">
                                                 {targetBlockIds.map((id) => {
                                                     const block = availableBlocks.find((b: any) => b.id === id);
                                                     return (
@@ -334,29 +330,25 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                             )}
                         </>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Filters', 'jankx')} initialOpen={false}>
+                <Panel title={__('Filters', 'jankx')}>
                     {targetBlockIds.length === 0 ? (
-                        <p style={{ color: '#d63638', marginBottom: '10px' }}>
-                            {__('Please select a target block first to configure filters.', 'jankx')}
-                        </p>
+                        <Warning>{__('Select a target block first to configure filters.', 'jankx')}</Warning>
                     ) : (
-                        <p style={{ marginBottom: '10px', fontSize: '12px', color: '#666' }}>
-                            {__('Post Type:', 'jankx')} <strong>{targetPostType}</strong>
-                        </p>
+                        <Hint>{__('Post type', 'jankx')}: <strong>{targetPostType}</strong></Hint>
                     )}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('AJAX Settings', 'jankx')} initialOpen={false}>
-                    <ToggleControl
+                <Panel title={__('AJAX', 'jankx')}>
+                    <Toggle
                         label={__('Enable AJAX', 'jankx')}
                         checked={ajaxEnabled}
                         onChange={(value) => setAttributes({ ajaxEnabled: value })}
                         help={__('Update results without page reload', 'jankx')}
                     />
 
-                    <ToggleControl
+                    <Toggle
                         label={__('Update URL', 'jankx')}
                         checked={updateUrl}
                         onChange={(value) => setAttributes({ updateUrl: value })}
@@ -364,34 +356,34 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         disabled={!ajaxEnabled}
                     />
 
-                    <ToggleControl
-                        label={__('Scroll to Results', 'jankx')}
+                    <Toggle
+                        label={__('Scroll to results', 'jankx')}
                         checked={scrollToResults}
                         onChange={(value) => setAttributes({ scrollToResults: value })}
                         help={__('Scroll to target block after filtering', 'jankx')}
                         disabled={!ajaxEnabled}
                     />
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Reset Button', 'jankx')} initialOpen={false}>
-                    <ToggleControl
-                        label={__('Show Reset Button', 'jankx')}
+                <Panel title={__('Reset button', 'jankx')}>
+                    <Toggle
+                        label={__('Show reset button', 'jankx')}
                         checked={showResetButton}
                         onChange={(value) => setAttributes({ showResetButton: value })}
                     />
 
                     {showResetButton && (
-                        <TextControl
-                            label={__('Reset Button Text', 'jankx')}
+                        <Text
+                            label={__('Reset button text', 'jankx')}
                             value={resetButtonText}
                             onChange={(value) => setAttributes({ resetButtonText: value })}
                         />
                     )}
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
-                <div style={{ marginBottom: '15px' }}>
+                <div className="jankx-advanced-filters__body">
                     <InnerBlocks
                         allowedBlocks={['jankx/advanced-filter']}
                         renderAppender={() => <InnerBlocks.ButtonBlockAppender />}

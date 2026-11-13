@@ -470,10 +470,41 @@ class FontsService
     }
 
     /**
+     * Fonts served from the theme's own /resources/assets/fonts directory.
+     *
+     * These must never fall back to a Google Fonts <link>: the theme does not
+     * load external CSS. The matching @font-face rules live in
+     * resources/assets/css/fonts.css, enqueued by inc/assets.php.
+     *
+     * @param string $fontName
+     * @return bool
+     */
+    public static function isSelfHostedFont($fontName)
+    {
+        $selfHosted = [
+            'inter',
+            'montserrat',
+        ];
+
+        /**
+         * Filter the list of font families served from the theme bundle.
+         *
+         * @param string[] $selfHosted Lower-cased font family names.
+         */
+        $selfHosted = (array) apply_filters('jankx/self_hosted_fonts', $selfHosted);
+
+        return in_array(strtolower(trim((string) $fontName)), array_map('strtolower', $selfHosted), true);
+    }
+
+    /**
      * Enqueue Google Font cho Gutenberg editor
      */
     protected function enqueueGoogleFontForGutenberg($fontData)
     {
+        if (self::isSelfHostedFont($fontData['name'] ?? '')) {
+            return;
+        }
+
         $fontName = $fontData['name'];
         $variants = $fontData['variants'] ?? ['400'];
         $subsets = $fontData['subsets'] ?? ['latin'];
@@ -547,6 +578,10 @@ class FontsService
 
         switch ($category) {
             case 'google':
+                if (self::isSelfHostedFont($fontData['name'] ?? '')) {
+                    // Already covered by the internal fonts.css.
+                    break;
+                }
                 $this->googleFontsProvider->enqueueFont($fontData);
                 break;
             case 'adobe':

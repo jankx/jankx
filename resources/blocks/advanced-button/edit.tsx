@@ -10,17 +10,15 @@ import { __ } from '@wordpress/i18n';
 import {
 	ExternalLink,
 	Popover,
-	SelectControl,
-	TextControl,
-	ToggleControl,
 	ToolbarButton,
-	__experimentalToolsPanel as ToolsPanel,
-	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import useBlockUi from '../../shared/ui/useBlockUi';
+import { Select, Text, Toggle } from '../../shared/ui/controls';
 import {
 	BlockControls,
 	InnerBlocks,
-	InspectorControls,
 	RichText,
 	useBlockProps,
 	withColors,
@@ -296,6 +294,7 @@ export function Edit(props: EditProps) {
 	const blockPropsRaw = useBlockProps({
 		className: classnames('jankx-advanced-button', {
 			[`icon-position-${iconPosition}`]: hasInnerBlocks && iconPosition,
+			[useBlockUi()]: true,
 		}),
 		onKeyDown,
 	});
@@ -614,33 +613,13 @@ export function Edit(props: EditProps) {
 				)}
 			</BlockControls>
 
-			<InspectorControls group="settings">
-				<ToolsPanel
-					label={__('Trigger Settings', 'jankx')}
-					resetAll={() => {
-						setAttributes({
-							triggerType: 'link',
-							buttonType: 'button',
-							url: undefined,
-							linkTarget: undefined,
-							rel: undefined,
-							conditionType: 'always',
-							showForPostType: '',
-						});
-					}}
-				>
+			<Inspector>
+				<Panel title={__('Trigger', 'jankx')} defaultOpen>
 					{/* Hide trigger-specific items when inside search block (always submit trigger) */}
 					{!isInsideSearchBlock && (
 					<>
-					<ToolsPanelItem
-						label={__('Condition Type', 'jankx')}
-						isShownByDefault
-						hasValue={() => conditionType !== 'always'}
-						onDeselect={() => {
-							setAttributes({ conditionType: 'always', showForPostType: '' });
-						}}
-					>
-						<SelectControl
+					
+						<Select
 							label={__('Condition Type', 'jankx')}
 							value={conditionType}
 							options={[
@@ -651,7 +630,7 @@ export function Edit(props: EditProps) {
 							help={__('Choose when this button should be visible', 'jankx')}
 						/>
 						{conditionType === 'post-type' && (
-							<SelectControl
+							<Select
 								label={__('Post Type', 'jankx')}
 								value={showForPostType || ''}
 								options={[{ label: __('Select Post Type', 'jankx'), value: '' }, ...postTypeOptions]}
@@ -659,14 +638,9 @@ export function Edit(props: EditProps) {
 								help={__('Only render this button for the selected post type', 'jankx')}
 							/>
 						)}
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						label={__('Trigger Type', 'jankx')}
-						isShownByDefault
-						hasValue={() => triggerType !== 'link'}
-						onDeselect={() => setAttributes({ triggerType: 'link' })}
-					>
-						<SelectControl
+					
+					
+						<Select
 							label={__('Trigger Type', 'jankx')}
 							value={triggerType}
 							options={[
@@ -678,48 +652,33 @@ export function Edit(props: EditProps) {
 							onChange={(value) => setAttributes({ triggerType: value })}
 							help={__('Choose what happens when users click this button', 'jankx')}
 						/>
-					</ToolsPanelItem>
+					
 
 					{triggerType === 'link' && (
 						<>
-							<ToolsPanelItem
-								label={__('URL', 'jankx')}
-								isShownByDefault
-								hasValue={() => !!url}
-								onDeselect={() => setAttributes({ url: undefined })}
-							>
-								<TextControl
+							
+								<Text
 									label={__('URL', 'jankx')}
 									value={url || ''}
 									onChange={(value) => setAttributes({ url: value })}
 									placeholder={__('Enter URL...', 'jankx')}
 									__nextHasNoMarginBottom
 								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={__('Open in new tab', 'jankx')}
-								isShownByDefault
-								hasValue={() => opensInNewTab}
-								onDeselect={() => onToggleOpenInNewTab(false)}
-							>
-								<ToggleControl
+							
+							
+								<Toggle
 									label={__('Open in new tab', 'jankx')}
 									checked={opensInNewTab}
 									onChange={onToggleOpenInNewTab}
 									help={__('Adds target="_blank" and rel="noreferrer noopener"', 'jankx')}
 								/>
-							</ToolsPanelItem>
+							
 						</>
 					)}
 
 					{triggerType === 'button' && (
-						<ToolsPanelItem
-							label={__('Button Type', 'jankx')}
-							isShownByDefault
-							hasValue={() => buttonType !== 'button'}
-							onDeselect={() => setAttributes({ buttonType: 'button' })}
-						>
-							<SelectControl
+						
+							<Select
 								label={__('Button Type', 'jankx')}
 								value={buttonType}
 								options={[
@@ -730,7 +689,7 @@ export function Edit(props: EditProps) {
 								onChange={(value) => setAttributes({ buttonType: value })}
 								help={__('Defines the button behavior in forms', 'jankx')}
 							/>
-						</ToolsPanelItem>
+						
 					)}
 
 					{triggerType === 'detail-link' && (
@@ -749,16 +708,8 @@ export function Edit(props: EditProps) {
 
 					{triggerType === 'modal' && (
 						<>
-							<ToolsPanelItem
-								label={__('Modal ID', 'jankx')}
-								isShownByDefault
-								hasValue={() => !!modalId}
-								onDeselect={() => {
-									setAttributes({ modalId: undefined });
-									setIsCustomModalId(false);
-								}}
-							>
-								<SelectControl
+							
+								<Select
 									label={__('Modal ID', 'jankx')}
 									value={isCustomModalId ? '__custom__' : (modalId || '')}
 									options={[
@@ -790,7 +741,7 @@ export function Edit(props: EditProps) {
 								{isCustomModalId && (
 									<>
 										<div style={{ marginTop: '12px' }}>
-											<TextControl
+											<Text
 												label={__('Custom Modal ID', 'jankx')}
 												value={modalId || ''}
 												onChange={(value) => setAttributes({ modalId: value })}
@@ -801,7 +752,7 @@ export function Edit(props: EditProps) {
 										</div>
 									</>
 								)}
-							</ToolsPanelItem>
+							
 							<div style={{ marginTop: '16px', borderTop: '1px solid #ddd', paddingTop: '16px', gridColumn: '1 / -1' }}>
 								<p style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>
 									{__('Form Data Mapping', 'jankx')}
@@ -855,7 +806,7 @@ export function Edit(props: EditProps) {
 												✕
 											</button>
 										</div>
-										<SelectControl
+										<Select
 											label={__('Source', 'jankx')}
 											value={item.source}
 											options={[
@@ -873,7 +824,7 @@ export function Edit(props: EditProps) {
 											}}
 											__nextHasNoMarginBottom
 										/>
-										<SelectControl
+										<Select
 											label={__('Apply To', 'jankx')}
 											value={item.mode || 'value'}
 											options={[
@@ -889,7 +840,7 @@ export function Edit(props: EditProps) {
 											__nextHasNoMarginBottom
 										/>
 										{(item.mode || 'value') === 'attribute' && (
-											<TextControl
+											<Text
 												label={__('Attribute Name', 'jankx')}
 												placeholder="e.g. value, href, src, alt, data-foo"
 												value={item.attributeName || ''}
@@ -901,7 +852,7 @@ export function Edit(props: EditProps) {
 												__nextHasNoMarginBottom
 											/>
 										)}
-										<TextControl
+										<Text
 											label={__('Destination Selector', 'jankx')}
 											placeholder="e.g. input[name='your-name']"
 											value={item.selector || ''}
@@ -936,49 +887,40 @@ export function Edit(props: EditProps) {
 									{__('When clicking the button, values will be pushed into matched elements inside the modal.', 'jankx')}
 								</p>
 							</div>
-							<ToolsPanelItem
-								label={__('Share Data with Modal', 'jankx')}
-								isShownByDefault={true}
-								hasValue={() => !!(modalShareObjectId || modalSharePostTitle || modalShareCurrentUrl)}
-								onDeselect={() => setAttributes({
-									modalShareObjectId: false,
-									modalSharePostTitle: false,
-									modalShareCurrentUrl: false
-								})}
-							>
+							
 								<div style={{ marginBottom: '12px' }}>
 									<p style={{ fontSize: '12px', color: '#666', marginBottom: '8px' }}>
 										{__('Share current post data with modal:', 'jankx')}
 									</p>
-									<ToggleControl
+									<Toggle
 										label={__('Share Object ID', 'jankx')}
 										checked={modalShareObjectId || false}
 										onChange={(value) => setAttributes({ modalShareObjectId: value })}
 										help={__('Share current post/page ID', 'jankx')}
 										__nextHasNoMarginBottom
 									/>
-									<ToggleControl
+									<Toggle
 										label={__('Share Post Title', 'jankx')}
 										checked={modalSharePostTitle || false}
 										onChange={(value) => setAttributes({ modalSharePostTitle: value })}
 										help={__('Share current post/page title', 'jankx')}
 										__nextHasNoMarginBottom
 									/>
-									<ToggleControl
+									<Toggle
 										label={__('Share Current URL', 'jankx')}
 										checked={modalShareCurrentUrl || false}
 										onChange={(value) => setAttributes({ modalShareCurrentUrl: value })}
 										help={__('Share current page URL', 'jankx')}
 										__nextHasNoMarginBottom
 									/>
-									<ToggleControl
+									<Toggle
 										label={__('Share Featured Image ID', 'jankx')}
 										checked={modalShareFeaturedImageId || false}
 										onChange={(value) => setAttributes({ modalShareFeaturedImageId: value })}
 										help={__('Share current post featured image ID', 'jankx')}
 										__nextHasNoMarginBottom
 									/>
-									<ToggleControl
+									<Toggle
 										label={__('Share Featured Image URL', 'jankx')}
 										checked={modalShareFeaturedImageUrl || false}
 										onChange={(value) => setAttributes({ modalShareFeaturedImageUrl: value })}
@@ -986,7 +928,7 @@ export function Edit(props: EditProps) {
 										__nextHasNoMarginBottom
 									/>
 									{modalShareFeaturedImageUrl && (
-										<SelectControl
+										<Select
 											label={__('Featured image size', 'jankx')}
 											value={modalFeaturedImageSize}
 											options={[
@@ -1007,7 +949,7 @@ export function Edit(props: EditProps) {
 										</p>
 										{formData.map((item, index) => (
 											<div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-												<TextControl
+												<Text
 													placeholder="Key"
 													value={item.key}
 													onChange={(val) => {
@@ -1017,7 +959,7 @@ export function Edit(props: EditProps) {
 													}}
 													__nextHasNoMarginBottom
 												/>
-												<TextControl
+												<Text
 													placeholder="Value"
 													value={item.value}
 													onChange={(val) => {
@@ -1067,35 +1009,25 @@ export function Edit(props: EditProps) {
 										</p>
 									</div>
 								</div>
-							</ToolsPanelItem>
+							
 						</>
 					)}
 					</>
 					)}
 
-					<ToolsPanelItem
-						label={__('Show Label', 'jankx')}
-						isShownByDefault
-						hasValue={() => !showLabel}
-						onDeselect={() => setAttributes({ showLabel: true })}
-					>
-						<ToggleControl
+					
+						<Toggle
 							label={__('Show Label', 'jankx')}
 							checked={showLabel}
 							onChange={(value) => setAttributes({ showLabel: value })}
 							help={__('Show or hide button label text', 'jankx')}
 							__nextHasNoMarginBottom
 						/>
-					</ToolsPanelItem>
+					
 
 					{hasInnerBlocks && (
-						<ToolsPanelItem
-							label={__('Icon Position', 'jankx')}
-							isShownByDefault
-							hasValue={() => iconPosition !== 'left' || renderIconOutside}
-							onDeselect={() => setAttributes({ iconPosition: 'left', renderIconOutside: false })}
-						>
-							<SelectControl
+						<>
+							<Select
 								label={__('Icon Position', 'jankx')}
 								value={iconPosition}
 								options={[
@@ -1107,33 +1039,20 @@ export function Edit(props: EditProps) {
 								onChange={(value) => setAttributes({ iconPosition: value })}
 								help={__('Choose where to display the icon relative to text', 'jankx')}
 							/>
-							<ToggleControl
+							<Toggle
 								label={__('Render Icon Outside Link', 'jankx')}
 								checked={renderIconOutside}
 								onChange={(value) => setAttributes({ renderIconOutside: value })}
 								help={__('Place the icon outside the <a> or <button> tag', 'jankx')}
 								__nextHasNoMarginBottom
 							/>
-						</ToolsPanelItem>
+						</>
 					)}
-				</ToolsPanel>
+				</Panel>
 
-				<ToolsPanel
-					label={__('Animation Settings', 'jankx')}
-					resetAll={() => {
-						setAttributes({
-							hoverAnimation: 'none',
-							unhoverAnimation: 'none',
-						});
-					}}
-				>
-					<ToolsPanelItem
-						label={__('Hover Animation', 'jankx')}
-						isShownByDefault
-						hasValue={() => hoverAnimation !== 'none'}
-						onDeselect={() => setAttributes({ hoverAnimation: 'none' })}
-					>
-						<SelectControl
+				<Panel title={__('Animation', 'jankx')}>
+					
+						<Select
 							label={__('Hover Animation', 'jankx')}
 							value={hoverAnimation}
 							options={[
@@ -1152,14 +1071,9 @@ export function Edit(props: EditProps) {
 							onChange={(value) => setAttributes({ hoverAnimation: value })}
 							help={__('Animation effect when hovering over the button', 'jankx')}
 						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						label={__('Unhover Animation', 'jankx')}
-						isShownByDefault
-						hasValue={() => unhoverAnimation !== 'none'}
-						onDeselect={() => setAttributes({ unhoverAnimation: 'none' })}
-					>
-						<SelectControl
+					
+					
+						<Select
 							label={__('Unhover Animation', 'jankx')}
 							value={unhoverAnimation}
 							options={[
@@ -1178,19 +1092,19 @@ export function Edit(props: EditProps) {
 							onChange={(value) => setAttributes({ unhoverAnimation: value })}
 							help={__('Animation effect when mouse leaves the button', 'jankx')}
 						/>
-					</ToolsPanelItem>
-				</ToolsPanel>
-			</InspectorControls>
+					
+				</Panel>
+			</Inspector>
 
-			<InspectorControls group="advanced">
-				<TextControl
+			<Inspector group="advanced">
+				<Text
 					label={__('Link rel', 'jankx')}
 					value={rel || ''}
 					onChange={(value) => setAttributes({ rel: value })}
 					help={__('Additional rel attributes for the link', 'jankx')}
 					__nextHasNoMarginBottom
 				/>
-				<TextControl
+				<Text
 					label={__('Title attribute', 'jankx')}
 					value={title || ''}
 					onChange={(value) => setAttributes({ title: value })}
@@ -1204,7 +1118,7 @@ export function Edit(props: EditProps) {
 					}
 					__nextHasNoMarginBottom
 				/>
-			</InspectorControls>
+			</Inspector>
 
 			{renderButton(buttonElement)}
 		</>

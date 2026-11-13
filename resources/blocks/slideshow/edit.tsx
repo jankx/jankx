@@ -1,6 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, InnerBlocks } from '@wordpress/block-editor';
-import { PanelBody, ToggleControl, RangeControl, SelectControl, TextControl, TextareaControl } from '@wordpress/components';
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Range, Select, Text, Textarea, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useState, useEffect } from '@wordpress/element';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { createBlock } from '@wordpress/blocks';
@@ -67,7 +70,7 @@ export default function Edit({ attributes, setAttributes, clientId }: SlideshowE
 
 
   const blockProps = useBlockProps({
-    className: `slideshow-block slideshow-effect-${transitionEffect}`,
+    className: `slideshow-block slideshow-effect-${transitionEffect} ${useBlockUi()}`.trim(),
     style: {
       '--slideshow-height': `${mainImageHeight}px`,
       '--slideshow-transition-speed': `${transitionSpeed}ms`,
@@ -77,17 +80,16 @@ export default function Edit({ attributes, setAttributes, clientId }: SlideshowE
 
   return (
     <div {...blockProps}>
-      <InspectorControls>
-        <PanelBody title={__('Slideshow Settings', 'jankx')} initialOpen={true}>
-
-          <ToggleControl
+      <Inspector>
+        <Panel title={__('Playback', 'jankx')} defaultOpen>
+          <Toggle
             label={__('Autoplay', 'jankx')}
             checked={autoplay}
             onChange={(val) => setAttributes({ autoplay: val })}
           />
           {autoplay && (
-            <RangeControl
-              label={__('Autoplay Delay (ms)', 'jankx')}
+            <Range
+              label={__('Autoplay delay (ms)', 'jankx')}
               value={autoplayDelay}
               onChange={(val) => setAttributes({ autoplayDelay: val })}
               min={1000}
@@ -95,60 +97,60 @@ export default function Edit({ attributes, setAttributes, clientId }: SlideshowE
               step={500}
             />
           )}
-          <ToggleControl
-            label={__('Fullscreen Mode', 'jankx')}
+          <Toggle
+            label={__('Fullscreen mode', 'jankx')}
             checked={fullscreen}
             onChange={(val) => setAttributes({ fullscreen: val })}
           />
-          <ToggleControl
-            label={__('Enable Lightbox on Click', 'jankx')}
+          <Toggle
+            label={__('Open lightbox on click', 'jankx')}
             help={__('Open lightbox when clicking on slide images', 'jankx')}
             checked={enableLightbox}
             onChange={(val) => setAttributes({ enableLightbox: val })}
           />
-          <ToggleControl
-            label={__('Show Footer Text', 'jankx')}
+          <Toggle
+            label={__('Show footer text', 'jankx')}
             checked={showFooterText}
             onChange={(val) => setAttributes({ showFooterText: val })}
-            help={__('Tự động thêm core/paragraph block cho footer text', 'jankx')}
+            help={__('Adds a paragraph block for the caption under the slideshow.', 'jankx')}
           />
-          <TextControl
-            label={__('Fullscreen Button Text', 'jankx')}
+          <Text
+            label={__('Fullscreen button text', 'jankx')}
             value={fullscreenText}
             onChange={(value) => setAttributes({ fullscreenText: value })}
-            help={__('Text hiển thị trên nút Fullscreen', 'jankx')}
+            help={__('Label on the fullscreen button.', 'jankx')}
           />
-          <TextareaControl
-            label={__('Previous Button Text/HTML', 'jankx')}
+          <Textarea
+            label={__('Previous button content', 'jankx')}
             value={prevText}
             onChange={(value) => setAttributes({ prevText: value })}
-            help={__('Text hoặc HTML/SVG cho nút Previous. Mặc định: &lt;', 'jankx')}
+            help={__('Text, HTML or SVG for the previous button. Defaults to “<”.', 'jankx')}
             rows={3}
           />
-          <TextareaControl
-            label={__('Next Button Text/HTML', 'jankx')}
+          <Textarea
+            label={__('Next button content', 'jankx')}
             value={nextText}
             onChange={(value) => setAttributes({ nextText: value })}
-            help={__('Text hoặc HTML/SVG cho nút Next. Mặc định: &gt;', 'jankx')}
+            help={__('Text, HTML or SVG for the next button. Defaults to “>”.', 'jankx')}
             rows={3}
           />
-          <ToggleControl
-            label={__('Show Thumbnails', 'jankx')}
+          <Toggle
+            label={__('Show thumbnails', 'jankx')}
             checked={showThumbnails}
             onChange={(val) => setAttributes({ showThumbnails: val })}
           />
-          <ToggleControl
-            label={__('Show Navigation', 'jankx')}
+          <Toggle
+            label={__('Show navigation', 'jankx')}
             checked={showNavigation}
             onChange={(val) => setAttributes({ showNavigation: val })}
           />
-          <ToggleControl
-            label={__('Show Pagination', 'jankx')}
+          <Toggle
+            label={__('Show pagination', 'jankx')}
             checked={showPagination}
             onChange={(val) => setAttributes({ showPagination: val })}
           />
-          <SelectControl
-            label={__('Transition Effect', 'jankx')}
+          <Select
+            label={__('Transition', 'jankx')}
             value={transitionEffect}
             options={[
               { label: __('Slide', 'jankx'), value: 'slide' },
@@ -156,16 +158,16 @@ export default function Edit({ attributes, setAttributes, clientId }: SlideshowE
             ]}
             onChange={(val) => setAttributes({ transitionEffect: val as 'slide' | 'fade' })}
           />
-          <RangeControl
-            label={__('Transition Speed (ms)', 'jankx')}
+          <Range
+            label={__('Transition speed (ms)', 'jankx')}
             value={transitionSpeed}
             onChange={(val) => setAttributes({ transitionSpeed: val })}
             min={100}
             max={1000}
             step={50}
           />
-          <SelectControl
-            label={__('Thumbnail Size', 'jankx')}
+          <Select
+            label={__('Thumbnail size', 'jankx')}
             value={thumbnailSize}
             options={[
               { label: __('Small', 'jankx'), value: 'small' },
@@ -174,16 +176,16 @@ export default function Edit({ attributes, setAttributes, clientId }: SlideshowE
             ]}
             onChange={(val) => setAttributes({ thumbnailSize: val as 'small' | 'medium' | 'large' })}
           />
-          <RangeControl
-            label={__('Main Image Height (px)', 'jankx')}
+          <Range
+            label={__('Main image height (px)', 'jankx')}
             value={mainImageHeight}
             onChange={(val) => setAttributes({ mainImageHeight: val })}
             min={200}
             max={800}
             step={50}
           />
-          <SelectControl
-            label={__('Caption Position', 'jankx')}
+          <Select
+            label={__('Caption position', 'jankx')}
             value={captionPosition}
             options={[
               { label: __('Bottom', 'jankx'), value: 'bottom' },
@@ -193,8 +195,8 @@ export default function Edit({ attributes, setAttributes, clientId }: SlideshowE
             ]}
             onChange={(val) => setAttributes({ captionPosition: val as 'top' | 'bottom' | 'overlay' | 'hidden' })}
           />
-        </PanelBody>
-      </InspectorControls>
+        </Panel>
+      </Inspector>
 
       {/* InnerBlocks: slideshow-container + core blocks for footer */}
       <InnerBlocks

@@ -231,6 +231,10 @@ module.exports = {
     'assets/js/child-order': './js/filters/child-order.tsx',
     'assets/js/responsive-visibility': './js/filters/responsive-visibility.tsx',
 
+    // Shared editor UI kit: enqueued once for the whole block editor so every
+    // block inspector renders identical panels, labels and controls.
+    'assets/css/editor-ui': './shared/ui/editor.scss',
+
     'dist/blocks/typography/index': './blocks/typography/index.tsx',
     'dist/blocks/typography/save': './blocks/typography/save.tsx',
     'dist/blocks/typography/editor': './blocks/typography/editor.css',

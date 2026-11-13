@@ -43,7 +43,9 @@ jest.mock('@wordpress/block-editor', () => ({
     },
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     SelectControl: ({
         label,
@@ -128,6 +130,7 @@ jest.mock('@wordpress/components', () => ({
     __experimentalToolsPanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     __experimentalToolsPanelItem: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
+});
 
 jest.mock('@wordpress/data', () => ({
     useSelect: jest.fn(() => ({
@@ -261,7 +264,7 @@ describe('AdvancedImageBox Edit', () => {
 
         render(<Edit {...propsWithPreset} setAttributes={setAttributes} />);
 
-        const opacityRange = screen.getByTestId('range-Overlay Opacity') as HTMLInputElement;
+        const opacityRange = screen.getByTestId('range-Overlay opacity') as HTMLInputElement;
         fireEvent.change(opacityRange, { target: { value: '0' } });
 
         // `overlayOpacity` is a standalone attribute applied to the overlay
@@ -298,7 +301,7 @@ describe('AdvancedImageBox Edit', () => {
         };
         render(<Edit {...propsWithOverlay} setAttributes={setAttributes} />);
 
-        const select = screen.getByTestId('select-Overlay Position') as HTMLSelectElement;
+        const select = screen.getByTestId('select-Overlay position') as HTMLSelectElement;
         fireEvent.change(select, { target: { value: 'top' } });
 
         expect(setAttributes).toHaveBeenCalledWith({ overlayPosition: 'top' });
@@ -308,7 +311,7 @@ describe('AdvancedImageBox Edit', () => {
         const setAttributes = jest.fn();
         render(<Edit {...defaultProps} setAttributes={setAttributes} />);
 
-        const select = screen.getByTestId('select-Image Hover Effect') as HTMLSelectElement;
+        const select = screen.getByTestId('select-Image hover effect') as HTMLSelectElement;
         fireEvent.change(select, { target: { value: 'zoom' } });
 
         expect(setAttributes).toHaveBeenCalledWith({ imageHoverEffect: 'zoom' });

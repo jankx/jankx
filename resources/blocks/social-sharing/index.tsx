@@ -1,8 +1,11 @@
 import { registerBlockType, createBlock } from '@wordpress/blocks';
-import { InspectorControls, useBlockProps, InnerBlocks, useInnerBlocksProps } from '@wordpress/block-editor';
-import { PanelBody, CheckboxControl, SelectControl, ToggleControl, TextControl } from '@wordpress/components';
+import { useBlockProps, InnerBlocks, useInnerBlocksProps } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import { useEffect } from '@wordpress/element';
+import Inspector from '../../shared/ui/Inspector';
+import Panel from '../../shared/ui/Panel';
+import { Checkbox, Select, Text, Toggle } from '../../shared/ui/controls';
+import useBlockUi from '../../shared/ui/useBlockUi';
 import { useDispatch, useSelect } from '@wordpress/data';
 
 import metadata from './block.json';
@@ -57,7 +60,7 @@ const Edit = (props) => {
     }, [iconSize, showLabels]);
 
     const blockProps = useBlockProps({
-        className: `social-sharing-block alignment-${alignment}`,
+        className: `social-sharing-block alignment-${alignment} ${useBlockUi()}`.trim(),
     });
 
     const innerBlocksProps = useInnerBlocksProps(
@@ -86,37 +89,37 @@ const Edit = (props) => {
 
     return (
         <>
-            <InspectorControls>
-                <PanelBody title={__('Cài đặt mạng xã hội', 'jankx')} initialOpen={true}>
-                    <p><strong>{__('Chọn các nền tảng chia sẻ:', 'jankx')}</strong></p>
+            <Inspector>
+                <Panel title={__('Social networks', 'jankx')} defaultOpen>
+                    <p className="jankx-hint">{__('Choose the platforms to share on.', 'jankx')}</p>
                     {AVAILABLE_NETWORKS.map((network) => (
-                        <CheckboxControl
+                        <Checkbox
                             key={network.value}
                             label={network.label}
                             checked={networks.includes(network.value)}
                             onChange={() => toggleNetwork(network.value)}
                         />
                     ))}
-                </PanelBody>
+                </Panel>
 
-                <PanelBody title={__('Hiển thị', 'jankx')} initialOpen={true}>
-                    <ToggleControl
-                        label={__('Hiển thị tiêu đề', 'jankx')}
+                <Panel title={__('Appearance', 'jankx')}>
+                    <Toggle
+                        label={__('Show heading', 'jankx')}
                         checked={showHeading}
                         onChange={(value) => setAttributes({ showHeading: value })}
                     />
 
                     {showHeading && (
-                        <TextControl
-                            label={__('Nội dung tiêu đề', 'jankx')}
+                        <Text
+                            label={__('Heading text', 'jankx')}
                             value={headingText}
                             onChange={(value) => setAttributes({ headingText: value })}
                             placeholder={__('Chia sẻ:', 'jankx')}
                         />
                     )}
 
-                    <SelectControl
-                        label={__('Kích thước icon', 'jankx')}
+                    <Select
+                        label={__('Icon size', 'jankx')}
                         value={iconSize}
                         options={[
                             { label: __('Nhỏ', 'jankx'), value: 'small' },
@@ -126,14 +129,14 @@ const Edit = (props) => {
                         onChange={(value) => setAttributes({ iconSize: value })}
                     />
 
-                    <ToggleControl
-                        label={__('Hiển thị nhãn', 'jankx')}
+                    <Toggle
+                        label={__('Show labels', 'jankx')}
                         checked={showLabels}
                         onChange={(value) => setAttributes({ showLabels: value })}
                     />
 
-                    <SelectControl
-                        label={__('Căn chỉnh', 'jankx')}
+                    <Select
+                        label={__('Alignment', 'jankx')}
                         value={alignment}
                         options={[
                             { label: __('Trái', 'jankx'), value: 'left' },
@@ -142,8 +145,8 @@ const Edit = (props) => {
                         ]}
                         onChange={(value) => setAttributes({ alignment: value })}
                     />
-                </PanelBody>
-            </InspectorControls>
+                </Panel>
+            </Inspector>
 
             <div {...blockProps}>
                 {networks.length > 0 ? (
@@ -157,7 +160,7 @@ const Edit = (props) => {
                     </>
                 ) : (
                     <p className="no-networks">
-                        {__('Vui lòng chọn ít nhất một mạng xã hội từ panel bên phải', 'jankx')}
+                        {__('Pick at least one social network in the sidebar.', 'jankx')}
                     </p>
                 )}
             </div>
@@ -170,7 +173,7 @@ const Save = (props) => {
     const { alignment, showHeading, headingText } = attributes;
 
     const blockProps = useBlockProps.save({
-        className: `social-sharing-block alignment-${alignment}`,
+        className: `social-sharing-block alignment-${alignment} ${useBlockUi()}`.trim(),
     });
 
     return (

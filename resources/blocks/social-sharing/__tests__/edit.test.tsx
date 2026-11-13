@@ -27,7 +27,9 @@ jest.mock('@wordpress/block-editor', () => ({
     useInnerBlocksProps: jest.fn((props) => props),
 }));
 
-jest.mock('@wordpress/components', () => ({
+jest.mock('@wordpress/components', () => {
+    const { withControlFallback } = require('../../../test/helpers/wordpress');
+    return withControlFallback(({
     PanelBody: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     CheckboxControl: ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) => (
         <label>
@@ -84,6 +86,7 @@ jest.mock('@wordpress/components', () => ({
         </label>
     ),
 }));
+});
 
 jest.mock('@wordpress/data', () => ({
     useDispatch: jest.fn(() => ({
@@ -145,7 +148,7 @@ describe('SocialSharing Edit', () => {
         render(<Edit {...defaultProps} setAttributes={setAttributes} />);
 
         // `iconSize` is a SelectControl with small/medium/large, not a range.
-        const select = screen.getByTestId('select-kích-thước-icon') as HTMLSelectElement;
+        const select = screen.getByTestId('select-icon-size') as HTMLSelectElement;
         fireEvent.change(select, { target: { value: 'large' } });
 
         expect(setAttributes).toHaveBeenCalledWith({ iconSize: 'large' });
@@ -155,7 +158,7 @@ describe('SocialSharing Edit', () => {
         const setAttributes = jest.fn();
         render(<Edit {...defaultProps} setAttributes={setAttributes} />);
 
-        const toggle = screen.getByTestId('toggle-hiển-thị-nhãn') as HTMLInputElement;
+        const toggle = screen.getByTestId('toggle-show-labels') as HTMLInputElement;
         // React normalises checkbox updates through click, not change.
         fireEvent.click(toggle);
 
@@ -166,7 +169,7 @@ describe('SocialSharing Edit', () => {
         const setAttributes = jest.fn();
         render(<Edit {...defaultProps} setAttributes={setAttributes} />);
 
-        const toggle = screen.getByTestId('toggle-hiển-thị-tiêu-đề') as HTMLInputElement;
+        const toggle = screen.getByTestId('toggle-show-heading') as HTMLInputElement;
         // React normalises checkbox updates through click, not change.
         fireEvent.click(toggle);
 
@@ -177,7 +180,7 @@ describe('SocialSharing Edit', () => {
         const setAttributes = jest.fn();
         render(<Edit {...defaultProps} setAttributes={setAttributes} />);
 
-        const select = screen.getByTestId('select-căn-chỉnh') as HTMLSelectElement;
+        const select = screen.getByTestId('select-alignment') as HTMLSelectElement;
         fireEvent.change(select, { target: { value: 'center' } });
 
         expect(setAttributes).toHaveBeenCalledWith({ alignment: 'center' });
