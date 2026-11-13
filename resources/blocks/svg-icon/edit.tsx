@@ -617,7 +617,6 @@ export function Edit( props ) {
 						isLargeText={ false }
 					/>
 				</Inspector>
-			) }
 			<Inspector group="advanced">
 				<Text
 					label={ __( 'Link rel', 'icon-block' ) }

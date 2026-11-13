@@ -21,6 +21,8 @@ export interface PanelProps {
 	description?: string;
 	/** Optional panel icon (Dashicon name or React node). */
 	icon?: any;
+	/** Fired when the section is opened or collapsed. */
+	onToggle?: ( ( isOpen: boolean ) => void ) | undefined;
 	className?: string;
 }
 
@@ -30,6 +32,7 @@ export default function Panel( {
 	defaultOpen = false,
 	description,
 	icon,
+	onToggle,
 	className,
 }: PanelProps ) {
 	return (
@@ -37,6 +40,7 @@ export default function Panel( {
 			title={ title }
 			initialOpen={ defaultOpen }
 			icon={ icon }
+			onToggle={ onToggle }
 			className={ [ 'jankx-panel', className ].filter( Boolean ).join( ' ' ) }
 		>
 			{ description ? (

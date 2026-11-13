@@ -231,7 +231,7 @@ export default function Edit({
 				)}`,
 				'jankx'
 			)}
-			initialOpen={false}
+			defaultOpen={false}
 		>
 			<Text
 				label={__('Option label', 'jankx')}

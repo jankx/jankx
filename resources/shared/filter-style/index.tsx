@@ -11,10 +11,14 @@
  * The pure attribute/selection helpers live in `./vars` so they can be unit
  * tested without loading WordPress components.
  */
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { ColorPalette, PanelBody, RangeControl } from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
 import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import Inspector from '../ui/Inspector';
+import Panel from '../ui/Panel';
+import ColorField from '../ui/ColorField';
+import { Range } from '../ui/controls';
+import useBlockUi from '../ui/useBlockUi';
 import { FILTER_STYLE_CLASS, buildFilterBoxVars } from './vars';
 import type { FilterBoxAttributes, FilterStyleType } from './vars';
 
@@ -34,7 +38,10 @@ export function FilterStyleEdit( {
 }: FilterStyleEditProps ) {
 	const isRadio = type === 'radio';
 	const blockProps = useBlockProps( {
-		className: `jankx-filter-style-block jankx-filter-style-block--${ type }`,
+		className: useBlockUi(
+			'jankx-filter-style-block',
+			'jankx-filter-style-block--' + type,
+		),
 	} );
 	const previewRef = useRef< HTMLDivElement | null >( null );
 	const vars = buildFilterBoxVars( attributes, type );
@@ -73,47 +80,41 @@ export function FilterStyleEdit( {
 
 	return (
 		<>
-			<InspectorControls>
-				<PanelBody
-					title={ __( 'Box Style', 'jankx' ) }
-					initialOpen={ true }
-				>
-					<RangeControl
+			<Inspector>
+				<Panel title={ __( 'Box style', 'jankx' ) } defaultOpen={ true }>
+					<Range
 						label={ __( 'Size', 'jankx' ) }
 						value={ attributes.size ?? 18 }
 						min={ 10 }
 						max={ 32 }
 						step={ 1 }
-						onChange={ ( size ) =>
+						onChange={ ( size?: number ) =>
 							setAttributes( { size: size ?? 18 } )
 						}
-						__nextHasNoMarginBottom={ true }
 					/>
 					{ ! isRadio && (
-						<RangeControl
+						<Range
 							label={ __( 'Corner radius', 'jankx' ) }
 							value={ attributes.radius ?? 4 }
 							min={ 0 }
 							max={ 16 }
 							step={ 1 }
-							onChange={ ( radius ) =>
+							onChange={ ( radius?: number ) =>
 								setAttributes( { radius: radius ?? 0 } )
 							}
-							__nextHasNoMarginBottom={ true }
 						/>
 					) }
-					<RangeControl
+					<Range
 						label={ __( 'Border width', 'jankx' ) }
 						value={ attributes.borderWidth ?? 1.5 }
 						min={ 0 }
 						max={ 4 }
 						step={ 0.5 }
-						onChange={ ( borderWidth ) =>
+						onChange={ ( borderWidth?: number ) =>
 							setAttributes( { borderWidth: borderWidth ?? 0 } )
 						}
-						__nextHasNoMarginBottom={ true }
 					/>
-					<ColorPalette
+					<ColorField
 						label={ __( 'Border color', 'jankx' ) }
 						value={ attributes.borderColor || '' }
 						onChange={ ( borderColor ) =>
@@ -121,9 +122,8 @@ export function FilterStyleEdit( {
 								borderColor: borderColor || '#8c8f94',
 							} )
 						}
-						disableCustomColors={ false }
 					/>
-					<ColorPalette
+					<ColorField
 						label={ __( 'Checked color', 'jankx' ) }
 						value={ attributes.checkedColor || '' }
 						onChange={ ( checkedColor ) =>
@@ -131,21 +131,17 @@ export function FilterStyleEdit( {
 								checkedColor: checkedColor || '#503AA8',
 							} )
 						}
-						disableCustomColors={ false }
 					/>
-					<RangeControl
+					<Range
 						label={ __( 'Gap to label', 'jankx' ) }
 						value={ attributes.gap ?? 8 }
 						min={ 0 }
 						max={ 24 }
 						step={ 1 }
-						onChange={ ( gap ) =>
-							setAttributes( { gap: gap ?? 8 } )
-						}
-						__nextHasNoMarginBottom={ true }
+						onChange={ ( gap?: number ) => setAttributes( { gap: gap ?? 8 } ) }
 					/>
-				</PanelBody>
-			</InspectorControls>
+				</Panel>
+			</Inspector>
 
 			<div { ...blockProps }>
 				<div className="jankx-filter-style-preview" ref={ previewRef }>

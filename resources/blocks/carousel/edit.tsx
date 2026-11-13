@@ -295,7 +295,7 @@ export default function Edit({
 	return (
 		<div {...blockProps}>
 			<Inspector>
-				<Panel title={__('Content', 'jankx')} initialOpen={true}>
+				<Panel title={__('Content', 'jankx')} defaultOpen={true}>
 					<Select
 						label={__('Content type', 'jankx')}
 						value={contentMode}

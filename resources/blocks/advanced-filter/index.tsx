@@ -791,7 +791,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                     )}
                 </Panel>
 
-                <Panel title={__('Layout Settings', 'jankx')} initialOpen={false}>
+                <Panel title={__('Layout Settings', 'jankx')} defaultOpen={false}>
                     <Select
                         label={__('Width', 'jankx')}
                         value={(attributes as any).width || 'full'}

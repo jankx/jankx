@@ -12,7 +12,8 @@ import { useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useState, useMemo, useRef } from '@wordpress/element';
 import type { CSSProperties } from 'react';
 type TokenLike = string | { value: string;[key: string]: unknown };
-import { ResponsiveControl, ResponsiveValue, normalizeImageRatio, resolveImageRatioSelectValue } from '../../shared/components';
+import { ResponsiveValue, normalizeImageRatio, resolveImageRatioSelectValue } from '../../shared/components';
+import { DeviceTabs, ResponsiveRange } from '../../shared/ui';
 import './style.scss';
 import './editor.scss';
 
@@ -503,7 +504,6 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
         columns = 3,
         columnsTablet = 2,
         columnsMobile = 1,
-        responsiveColumns,
         includeStickyPosts = false,
         orderBy = 'date',
         order = 'DESC',
@@ -786,10 +786,6 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
         tablet: '',
         mobile: '',
     };
-
-    const resolvedResponsiveColumns = responsiveColumns && typeof responsiveColumns === 'object'
-        ? responsiveColumns
-        : { desktop: columns, tablet: columnsTablet, mobile: columnsMobile };
 
     useEffect(() => {
         // Sync responsiveColumns from individual column values.
@@ -1235,7 +1231,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                 </Panel>
 
                 {/* Layout Settings */}
-                <Panel title={__('Layout', 'jankx')} initialOpen={true}>
+                <Panel title={__('Layout', 'jankx')} defaultOpen={true}>
                     <Select
                         label={__('Layout Type', 'jankx')}
                         value={layout}
@@ -1250,23 +1246,21 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         }}
                     />
                     {supportedOptions.includes('columns') ? (
-                        <ResponsiveControl
-                            label={__('Columns', 'jankx')}
-                            values={resolvedResponsiveColumns}
-                            onChange={(values) => setAttributes({
-                                columns: values.desktop,
-                                columnsTablet: values.tablet,
-                                columnsMobile: values.mobile,
-                                responsiveColumns: values
-                            })}
-                            min={1}
-                            max={6}
-                            help={{
-                                desktop: __('Number of columns on large screens (>1024px)', 'jankx'),
-                                tablet: __('Number of columns on tablet (768px - 1024px)', 'jankx'),
-                                mobile: __('Number of columns on mobile (<768px)', 'jankx')
-                            }}
-                        />
+                        <>
+                            <DeviceTabs devices={['desktop', 'tablet', 'mobile']} />
+                            <ResponsiveRange
+                                label={__('Columns', 'jankx')}
+                                attributes={attributes as any}
+                                attribute={{
+                                    Desktop: 'columns',
+                                    Tablet: 'columnsTablet',
+                                    Mobile: 'columnsMobile',
+                                }}
+                                min={1}
+                                max={6}
+                                help={__('Number of columns per row', 'jankx')}
+                            />
+                        </>
                     ) : null}
                     <Range
                         label={__('Space Between', 'jankx')}
@@ -1634,7 +1628,7 @@ function Edit({ attributes, setAttributes, clientId }: EditProps) {
                         <Panel
                             key={taxonomy.slug}
                             title={`🏷️ ${taxonomy.name}`}
-                            initialOpen={hasQuery}
+                            defaultOpen={hasQuery}
                             onToggle={(isOpen) => {
                                 if (isOpen) {
                                     // Fetch terms when panel opens

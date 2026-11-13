@@ -1092,7 +1092,7 @@ export default function Edit({
             </Inspector>
 
             <Inspector>
-                <Panel title={__('Overlay Icon Settings', 'jankx')} initialOpen={true}>
+                <Panel title={__('Overlay Icon Settings', 'jankx')} defaultOpen={true}>
                     <Select
                         label={__('Overlay Source', 'jankx')}
                         value={(overlayIconType || 'class') as 'class' | 'image' | 'text'}

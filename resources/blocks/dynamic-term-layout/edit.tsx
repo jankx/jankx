@@ -508,7 +508,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     />
                 </Panel>
 
-                <Panel title={__('Layout', 'jankx')} initialOpen={false}>
+                <Panel title={__('Layout', 'jankx')} defaultOpen={false}>
                     <Select
                         label={__('Layout', 'jankx')}
                         value={resolvedLayout}
@@ -619,7 +619,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
                     .filter((setting) => setting.type === 'panel')
                     .map((setting, index) => renderSettingsControl(setting, index))}
 
-                <Panel title={__('Empty State', 'jankx')} initialOpen={false}>
+                <Panel title={__('Empty State', 'jankx')} defaultOpen={false}>
                     <Toggle
                         label={__('Show empty message', 'jankx')}
                         checked={showEmptyMessage}
