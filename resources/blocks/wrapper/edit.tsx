@@ -4,7 +4,11 @@ import { __ } from '@wordpress/i18n';
 import Inspector from '../../shared/ui/Inspector';
 import Panel from '../../shared/ui/Panel';
 import { Select, Text, Toggle } from '../../shared/ui/controls';
-import { DeviceTabs, ResponsiveRange } from '../../shared/ui/ResponsiveControl';
+import {
+	DeviceTabs,
+	ResponsiveRange,
+	RESPONSIVE_DEVICES_ALL,
+} from '../../shared/ui';
 import useBlockUi from '../../shared/ui/useBlockUi';
 
 const TAG_OPTIONS = [
@@ -82,7 +86,7 @@ export default function Edit({ attributes, setAttributes }: any) {
 				</Panel>
 
 				<Panel title={__('Padding', 'jankx')}>
-					<DeviceTabs />
+					<DeviceTabs devices={RESPONSIVE_DEVICES_ALL} />
 					<ResponsiveRange
 						label={__('Padding', 'jankx')}
 						attributes={attributes}
@@ -94,7 +98,7 @@ export default function Edit({ attributes, setAttributes }: any) {
 				</Panel>
 
 				<Panel title={__('Margin', 'jankx')}>
-					<DeviceTabs />
+					<DeviceTabs devices={RESPONSIVE_DEVICES_ALL} />
 					<ResponsiveRange
 						label={__('Margin', 'jankx')}
 						attributes={attributes}

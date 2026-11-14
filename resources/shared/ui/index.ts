@@ -19,7 +19,12 @@ export type { ColorFieldProps } from './ColorField';
 export { default as MinHeightField } from './MinHeightField';
 export type { MinHeightFieldProps, MinHeightValues } from './MinHeightField';
 
-export { DeviceProvider, useDevice, RESPONSIVE_DEVICES } from './DeviceProvider';
+export {
+	DeviceProvider,
+	useDevice,
+	RESPONSIVE_DEVICES,
+	RESPONSIVE_DEVICES_ALL,
+} from './DeviceProvider';
 export type { Device, DeviceProviderProps } from './DeviceProvider';
 
 export {

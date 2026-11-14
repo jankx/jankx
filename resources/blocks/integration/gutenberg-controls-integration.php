@@ -47,6 +47,13 @@ class GutenbergControlsIntegration
     private array $blockControlConfigs = [];
 
     /**
+     * Scope classes whose rules were already printed on this request.
+     *
+     * @var array<string,bool>
+     */
+    private array $printedScopes = [];
+
+    /**
      * Get singleton instance
      */
     public static function getInstance(): self
@@ -183,6 +190,8 @@ class GutenbergControlsIntegration
                     'type' => 'jankx/visual-spacing',
                     'label' => __('Spacing', 'jankx'),
                     'responsive' => true,
+                    // Divider spacing sits outside the rule, so it is a margin.
+                    'property' => 'margin',
                 ],
             ],
             'jankx/modal' => [
@@ -443,7 +452,7 @@ class GutenbergControlsIntegration
         // Generate CSS from controls
         $css = $this->generateControlsCSS($jankxControls, $blockName);
 
-        if (!empty($css)) {
+        if ($css['base'] !== '' || !empty($css['devices'])) {
             // Add CSS to block wrapper
             $blockContent = $this->injectCSSIntoBlock($blockContent, $css, $block);
         }
@@ -454,37 +463,73 @@ class GutenbergControlsIntegration
     /**
      * Generate CSS from controls configuration
      */
-    private function generateControlsCSS(array $controls, string $blockName): string
+    private function generateControlsCSS(array $controls, string $blockName): array
     {
-        $css = '';
+        $css = ['base' => '', 'devices' => []];
 
         foreach ($controls as $controlName => $controlValue) {
             $controlConfig = $this->blockControlConfigs[$blockName][$controlName] ?? null;
 
-            if (!$controlConfig || empty($controlValue)) {
+            if (!$controlConfig || empty($controlValue) || !is_array($controlValue)) {
                 continue;
             }
 
             $controlType = $controlConfig['type'] ?? '';
+            $generated = ['base' => '', 'devices' => []];
 
             // Generate CSS based on control type
             switch ($controlType) {
                 case 'jankx/color':
-                    $css .= $this->generateColorCSS($controlValue);
+                    $generated = ['base' => $this->generateColorCSS($controlValue), 'devices' => []];
                     break;
                 case 'jankx/typography':
-                    $css .= $this->generateTypographyCSS($controlValue);
+                    $generated = $this->generateTypographyCSS($controlValue);
                     break;
                 case 'jankx/shadow':
-                    $css .= $this->generateShadowCSS($controlValue);
+                    $generated = ['base' => $this->generateShadowCSS($controlValue), 'devices' => []];
                     break;
                 case 'jankx/visual-spacing':
-                    $css .= $this->generateSpacingCSS($controlValue);
+                    $generated = $this->generateSpacingCSS($controlValue, $controlConfig);
                     break;
+            }
+
+            $css['base'] .= $generated['base'];
+
+            foreach ($generated['devices'] as $device => $declarations) {
+                $css['devices'][$device] = ($css['devices'][$device] ?? '') . $declarations;
             }
         }
 
         return $css;
+    }
+
+    /**
+     * Devices that store their own value in `jankxControls`, keyed by the suffix
+     * the editor appends to the base attribute (`fontSizeTablet`, ...).
+     *
+     * Desktop is the base declaration, so it is not listed here.
+     */
+    private function deviceSuffixes(): array
+    {
+        return [
+            'ultrawide' => 'Ultrawide',
+            'tablet' => 'Tablet',
+            'mobile' => 'Mobile',
+        ];
+    }
+
+    /**
+     * Media query for a device, from the theme breakpoint manager.
+     */
+    private function deviceMediaQuery(string $device): string
+    {
+        if (!class_exists(BreakpointManager::class)) {
+            return '';
+        }
+
+        $query = BreakpointManager::getInstance()->getMediaQuery($device);
+
+        return is_string($query) ? $query : '';
     }
 
     /**
@@ -524,39 +569,88 @@ class GutenbergControlsIntegration
                 break;
         }
 
-        return $css ? " style=\"{$css}\"" : '';
+        return $css;
     }
 
     /**
      * Generate typography CSS
      */
-    private function generateTypographyCSS(array $value): string
+    private function generateTypographyCSS(array $value): array
     {
-        $css = '';
+        $base = '';
 
         if (!empty($value['fontFamily'])) {
-            $css .= sprintf('font-family: "%s", sans-serif;', $value['fontFamily']);
+            $base .= sprintf('font-family: "%s", sans-serif;', $value['fontFamily']);
         } elseif (!empty($value['useThemeFont'])) {
-            $css .= 'font-family: var(--jankx-font-family);';
+            $base .= 'font-family: var(--jankx-font-family);';
         }
 
-        if (!empty($value['fontSize'])) {
-            if (!empty($value['fluidTypography'])) {
-                $css .= sprintf('font-size: clamp(%s, 2vw + 1rem, %s);', $value['fluidMin'], $value['fluidMax']);
-            } else {
-                $css .= sprintf('font-size: %s;', $value['fontSize']);
-            }
-        }
+        $base .= $this->fontSizeDeclaration(
+            $value['fontSize'] ?? '',
+            !empty($value['fluidTypography']),
+            $value['fluidMin'] ?? '16px',
+            $value['fluidMax'] ?? '24px'
+        );
 
         if (!empty($value['fontWeight']) && $value['fontWeight'] !== '400') {
-            $css .= sprintf('font-weight: %s;', $value['fontWeight']);
+            $base .= sprintf('font-weight: %s;', $value['fontWeight']);
         }
 
         if (!empty($value['fontStyle']) && $value['fontStyle'] !== 'normal') {
-            $css .= sprintf('font-style: %s;', $value['fontStyle']);
+            $base .= sprintf('font-style: %s;', $value['fontStyle']);
         }
 
-        return $css ? " style=\"{$css}\"" : '';
+        if (!empty($value['lineHeight'])) {
+            $base .= sprintf('line-height: %s;', $value['lineHeight']);
+        }
+
+        if (!empty($value['letterSpacing'])) {
+            $base .= sprintf('letter-spacing: %s;', $value['letterSpacing']);
+        }
+
+        if (!empty($value['textTransform']) && $value['textTransform'] !== 'none') {
+            $base .= sprintf('text-transform: %s;', $value['textTransform']);
+        }
+
+        if (!empty($value['textDecoration']) && $value['textDecoration'] !== 'none') {
+            $base .= sprintf('text-decoration: %s;', $value['textDecoration']);
+        }
+
+        if (!empty($value['textAlign'])) {
+            $base .= sprintf('text-align: %s;', $value['textAlign']);
+        }
+
+        $devices = [];
+
+        foreach ($this->deviceSuffixes() as $device => $suffix) {
+            $css = $this->fontSizeDeclaration($value['fontSize' . $suffix] ?? '', false, '', '');
+
+            if (!empty($value['textAlign' . $suffix])) {
+                $css .= sprintf('text-align: %s;', $value['textAlign' . $suffix]);
+            }
+
+            if ($css !== '') {
+                $devices[$device] = $css;
+            }
+        }
+
+        return ['base' => $base, 'devices' => $devices];
+    }
+
+    /**
+     * Font size declaration; fluid values win over the per-device size.
+     */
+    private function fontSizeDeclaration(string $size, bool $fluid, string $fluidMin, string $fluidMax): string
+    {
+        if ($size === '') {
+            return '';
+        }
+
+        if ($fluid && $fluidMin !== '' && $fluidMax !== '') {
+            return sprintf('font-size: clamp(%s, 2vw + 1rem, %s);', $fluidMin, $fluidMax);
+        }
+
+        return sprintf('font-size: %s;', $size);
     }
 
     /**
@@ -579,7 +673,7 @@ class GutenbergControlsIntegration
         ];
 
         if (isset($shadows[$shadowType])) {
-            return sprintf(' style="box-shadow: %s;"', $shadows[$shadowType]);
+            return sprintf('box-shadow: %s;', $shadows[$shadowType]);
         }
 
         return '';
@@ -588,52 +682,127 @@ class GutenbergControlsIntegration
     /**
      * Generate spacing CSS
      */
-    private function generateSpacingCSS(array $value): string
+    private function generateSpacingCSS(array $value, array $controlConfig = []): array
     {
-        $css = '';
+        $property = $controlConfig['property'] ?? 'padding';
+        $isDeviceMap = isset($value['desktop']) && is_array($value['desktop']);
 
-        if (!empty($value['padding'])) {
-            $css .= sprintf('padding: %s;', $value['padding']);
-        }
-        if (!empty($value['margin'])) {
-            $css .= sprintf('margin: %s;', $value['margin']);
-        }
+        $base = $isDeviceMap
+            ? $this->spacingDeclaration($value['desktop'] ?? [], $property)
+            : $this->spacingDeclaration($value, $property);
 
-        return $css ? " style=\"{$css}\"" : '';
-    }
+        $devices = [];
 
-    /**
-     * Inject CSS into block wrapper
-     */
-    private function injectCSSIntoBlock(string $content, string $css, array $block): string
-    {
-        // Find the first HTML tag and inject style attribute
-        if (preg_match('/<([a-z0-9]+)([^>]*)>/i', $content, $matches)) {
-            $tag = $matches[1];
-            $existingAttrs = $matches[2];
+        foreach (array_keys($this->deviceSuffixes()) as $device) {
+            if (!$isDeviceMap || empty($value[$device]) || !is_array($value[$device])) {
+                continue;
+            }
 
-            // Check if style already exists
-            if (strpos($existingAttrs, 'style=') !== false) {
-                // Merge with existing style
-                $content = preg_replace(
-                    '/style="([^"]*)"/i',
-                    'style="$1 ' . trim($css, '" ') . '"',
-                    $content,
-                    1
-                );
-            } else {
-                // Add new style attribute
-                $newAttrs = $existingAttrs . $css;
-                $content = preg_replace(
-                    '/<' . $tag . '([^>]*)>/i',
-                    '<' . $tag . $newAttrs . '>',
-                    $content,
-                    1
-                );
+            $css = $this->spacingDeclaration($value[$device], $property);
+
+            if ($css !== '') {
+                $devices[$device] = $css;
             }
         }
 
-        return $content;
+        return ['base' => $base, 'devices' => $devices];
+    }
+
+    /**
+     * Expand the visual spacing box model into a shorthand declaration.
+     */
+    private function spacingDeclaration(array $sides, string $property): string
+    {
+        $top = $sides['top'] ?? '';
+        $right = $sides['right'] ?? '';
+        $bottom = $sides['bottom'] ?? '';
+        $left = $sides['left'] ?? '';
+
+        if ($top === '' && $right === '' && $bottom === '' && $left === '') {
+            return '';
+        }
+
+        return sprintf(
+            '%s: %s %s %s %s;',
+            $property,
+            $top !== '' ? $top : '0',
+            $right !== '' ? $right : '0',
+            $bottom !== '' ? $bottom : '0',
+            $left !== '' ? $left : '0'
+        );
+    }
+
+    /**
+     * Inject generated CSS into the block wrapper.
+     *
+     * Device values become media queries, so the block needs a scope: a class is
+     * added to the first tag and every rule targets it. Desktop stays the base
+     * declaration (no query) and acts as the fallback.
+     */
+    private function injectCSSIntoBlock(string $content, array $css, array $block): string
+    {
+        $class = $this->scopeClass($css);
+        $rules = '';
+
+        // The same control set can render once per item (e.g. inside a query
+        // loop); the class stays on every wrapper but the rules are printed once.
+        $printRules = !isset($this->printedScopes[$class]);
+        $this->printedScopes[$class] = true;
+
+        if ($printRules && $css['base'] !== '') {
+            $rules .= sprintf('.%s{%s}', $class, $css['base']);
+        }
+
+        foreach ($css['devices'] as $device => $declarations) {
+            $query = $this->deviceMediaQuery($device);
+
+            if ($query === '') {
+                continue;
+            }
+
+            if ($printRules) {
+                $rules .= sprintf('%s{.%s{%s}}', $query, $class, $declarations);
+            }
+        }
+
+        if ($rules === '') {
+            return $content;
+        }
+
+        if (!preg_match('/<([a-z0-9]+)([^>]*)>/i', $content, $matches)) {
+            return $content;
+        }
+
+        $existingAttrs = $matches[2];
+        $classAttr = sprintf(' class="%s"', $class);
+
+        if (preg_match('/\sclass="([^"]*)"/i', $existingAttrs, $classMatch)) {
+            $existingAttrs = preg_replace(
+                '/\sclass="([^"]*)"/i',
+                sprintf(' class="%s %s"', trim($classMatch[1]), $class),
+                $existingAttrs,
+                1
+            );
+        } else {
+            $existingAttrs .= $classAttr;
+        }
+
+        $content = preg_replace(
+            '/<' . $matches[1] . '([^>]*)>/i',
+            '<' . $matches[1] . $existingAttrs . '>',
+            $content,
+            1
+        );
+
+        return sprintf("<style>%s</style>\n%s", $rules, $content);
+    }
+
+    /**
+     * Stable scope class for one set of generated rules.
+     */
+    private function scopeClass(array $css): string
+    {
+        return 'jankx-ctrl-' . substr(md5($css['base'] . '|' . serialize($css['devices'])), 0, 10);
     }
 
     /**

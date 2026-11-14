@@ -12,6 +12,17 @@ export type Device = 'ultrawide' | 'desktop' | 'tablet' | 'mobile';
 
 export const RESPONSIVE_DEVICES: Device[] = [ 'desktop', 'tablet', 'mobile' ];
 
+/**
+ * Blocks that store an ultrawide value (e.g. `wrapper` padding/margin) expose
+ * the full theme breakpoint set, matching `BreakpointManager` on the PHP side.
+ */
+export const RESPONSIVE_DEVICES_ALL: Device[] = [
+	'ultrawide',
+	'desktop',
+	'tablet',
+	'mobile',
+];
+
 interface DeviceContextValue {
 	device: Device;
 	setDevice: ( device: Device ) => void;

@@ -1,7 +1,4 @@
-export { default as ResponsiveControl } from './ResponsiveControl';
-export type { ResponsiveValue, ResponsiveControlProps } from './ResponsiveControl';
-export { useResponsiveValue } from './useResponsiveValue';
-export type { UseResponsiveValueOptions, UseResponsiveValueReturn } from './useResponsiveValue';
+export type { ResponsiveValue } from './responsiveValue';
 export {
     PRESET_IMAGE_RATIOS,
     normalizeImageRatio,
@@ -13,4 +10,3 @@ export type { PresetImageRatio, ImageRatioSelectValue } from './imageRatio';
 // consumers of the pure helpers above do not pull the whole editor runtime in.
 // Import it from './createBlocksFromTemplate' where it is actually needed.
 export { normalizeHexColor } from './normalizeHexColor';
-
