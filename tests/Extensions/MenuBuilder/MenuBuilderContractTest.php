@@ -115,13 +115,19 @@ class MenuBuilderContractTest extends TestCase
         }
 
         $editorCss = (string) file_get_contents($this->extensionPath . '/build/editor.css');
-        $this->assertStringContainsString('.jankx-menu-editor .poly-submenu', $editorCss);
-        $this->assertStringContainsString('display: block !important', $editorCss);
+        $this->assertStringContainsString('.jankx-menu-editor .poly-nav-item-wrap .poly-submenu', $editorCss);
+        $this->assertStringContainsString('.jankx-menu-editor .poly-nav-item-wrap:hover .poly-submenu', $editorCss);
+        $this->assertStringContainsString('.jankx-menu-editor .poly-nav-item-wrap.is-active .poly-submenu', $editorCss);
+        $this->assertStringContainsString('display: block;', $editorCss);
 
         $frontendCss = (string) file_get_contents($this->extensionPath . '/build/style-index.css');
         $this->assertStringContainsString('.poly-header-container{position:relative}', $frontendCss);
         $this->assertStringContainsString('.poly-nav-item-wrap--mega{position:static}', $frontendCss);
         $this->assertStringContainsString('.poly-submenu--mega.anchor-item{left:0;right:0;width:auto', $frontendCss);
+        $this->assertStringContainsString(
+            '.poly-accordion-item.is-open .poly-accordion-body .poly-submenu{border:0;border-radius:0;box-shadow:none;display:block;',
+            $frontendCss
+        );
     }
 
     public function test_header_template_contains_nested_tree_and_no_legacy_schema(): void
