@@ -155,6 +155,43 @@ class PerformanceServiceTest extends TestCase
         $this->assertStringContainsString('defer="defer"', $result);
     }
 
+    public function testDeferScriptsSkipsCoreScriptsWithoutWpPrefix()
+    {
+        if (function_exists('is_admin')) {
+            $this->markTestSkipped('Cannot mock is_admin when already defined');
+        }
+
+        Monkey\Functions\expect('is_admin')->andReturn(false);
+
+        $GLOBALS['wp_scripts'] = new class {
+            public $registered = [];
+
+            public function get_data($handle, $key)
+            {
+                return false;
+            }
+        };
+        $GLOBALS['wp_scripts']->registered = [
+            'underscore' => (object) ['src' => '/wp-includes/js/underscore.min.js'],
+            'clipboard' => (object) ['src' => '/wp-includes/js/clipboard.min.js'],
+            'app-scripts' => (object) ['src' => '/wp-content/themes/jankx/app.js'],
+        ];
+
+        $core_tag = '<script id="underscore-js" src="https://example.com/wp-includes/js/underscore.min.js"></script>';
+        $this->assertSame(
+            $core_tag,
+            $this->service->deferScripts($core_tag, 'underscore', 'https://example.com/wp-includes/js/underscore.min.js')
+        );
+
+        $theme_tag = '<script src="https://example.com/wp-content/themes/jankx/app.js"></script>';
+        $this->assertStringContainsString(
+            'defer="defer"',
+            $this->service->deferScripts($theme_tag, 'app-scripts', 'https://example.com/wp-content/themes/jankx/app.js')
+        );
+
+        unset($GLOBALS['wp_scripts']);
+    }
+
     public function testDeferScriptsAlreadyDeferred()
     {
         if (function_exists('is_admin')) {

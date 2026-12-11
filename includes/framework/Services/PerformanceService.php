@@ -161,15 +161,29 @@ class PerformanceService
 
     /**
      * Whether a script handle belongs to WordPress core.
-     * All wp-* handles form an interdependent graph; deferring any one of
-     * them can silently break another that loads synchronously.
+     * All core scripts form an interdependent graph; deferring any one of
+     * them can silently break another that loads synchronously. Core also
+     * registers classic scripts without the `wp-` prefix (underscore,
+     * clipboard, utils, password-strength-meter, …), so the registered source
+     * path is checked as well.
      *
      * @param string $handle
      * @return bool
      */
     protected function isWpCoreScript($handle)
     {
-        return strncmp($handle, 'wp-', 3) === 0;
+        if (strncmp($handle, 'wp-', 3) === 0) {
+            return true;
+        }
+
+        global $wp_scripts;
+        if (!is_object($wp_scripts) || !isset($wp_scripts->registered[$handle])) {
+            return false;
+        }
+
+        $src = (string) $wp_scripts->registered[$handle]->src;
+
+        return (bool) preg_match('#^/wp-(?:includes|admin)/js/#', $src);
     }
 
     /**
