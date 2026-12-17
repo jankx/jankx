@@ -25,7 +25,9 @@ return [
         App\Providers\GutenbergServiceProvider::class,
         App\Providers\ScrollServiceProvider::class,
         App\Providers\DemoImportServiceProvider::class,
+        App\Providers\DemoDataServiceProvider::class,
         App\Providers\TemplateBundleServiceProvider::class,
+        App\Providers\TemplateLibraryServiceProvider::class,
         App\Providers\SetupWizardServiceProvider::class,
         Jankx\Support\Providers\ContentLayoutServiceProvider::class,
 

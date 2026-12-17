@@ -1,0 +1,263 @@
+.jankx-demo-data-wrap {
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+.jankx-demo-data-wrap h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.jankx-demo-data-wrap .description {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 24px;
+}
+
+.jankx-demo-source-config {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-demo-source-config h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+.jankx-demo-source-config .form-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.jankx-demo-source-config .form-table tr {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.jankx-demo-source-config .form-table th,
+.jankx-demo-source-config .form-table td {
+    padding: 12px 8px;
+    vertical-align: top;
+}
+
+.jankx-demo-source-config .form-table th {
+    width: 160px;
+    font-weight: 600;
+    color: #334155;
+    text-align: left;
+}
+
+.jankx-demo-source-config .form-table input.regular-text {
+    width: 100%;
+    max-width: 500px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.jankx-demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-demo-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.jankx-demo-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.jankx-demo-card.active {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 1px #16a34a;
+}
+
+.jankx-demo-thumb {
+    position: relative;
+    aspect-ratio: 16/10;
+    background: #f1f5f9;
+    overflow: hidden;
+}
+
+.jankx-demo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.jankx-demo-thumb-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #94a3b8;
+}
+
+.jankx-demo-thumb-placeholder .dashicons {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+
+.jankx-demo-source-badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.jankx-demo-source-badge.local {
+    background: rgba(16, 185, 129, 0.9);
+}
+
+.jankx-demo-source-badge.online {
+    background: rgba(59, 130, 246, 0.9);
+}
+
+.jankx-demo-source-badge.contributed {
+    background: rgba(168, 85, 247, 0.9);
+}
+
+.jankx-demo-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.jankx-demo-info {
+    padding: 16px;
+}
+
+.jankx-demo-info h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.jankx-demo-info p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.jankx-demo-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    opacity: 0.6;
+    margin-bottom: 0.75rem;
+}
+
+.jankx-demo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.jankx-demo-tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 10px;
+}
+
+.jankx-demo-actions {
+    padding: 12px 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    gap: 8px;
+}
+
+.jankx-demo-actions .button-primary {
+    background: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 4px 16px;
+}
+
+.jankx-demo-actions .button-primary:hover {
+    background: #2563eb;
+}
+
+.jankx-demo-progress {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-demo-progress-bar {
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.jankx-demo-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.jankx-demo-progress-text {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+}
+
+.jankx-demo-result {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-demo-result.success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.jankx-demo-result.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
