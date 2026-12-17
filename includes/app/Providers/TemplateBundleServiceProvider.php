@@ -26,7 +26,8 @@ class TemplateBundleServiceProvider extends ServiceProvider
 
         $app->bind('template-bundle.applier', function ($app) {
             return new TemplateBundleApplier(
-                $app->make('template-bundle.manager')
+                $app->make('template-bundle.manager'),
+                $app->make('child.theme.factory')
             );
         });
 

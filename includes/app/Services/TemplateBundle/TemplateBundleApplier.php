@@ -2,15 +2,20 @@
 
 namespace App\Services\TemplateBundle;
 
+use App\Services\ChildTheme\ChildThemeFactory;
+
 class TemplateBundleApplier
 {
     protected TemplateBundleManager $manager;
 
+    protected ChildThemeFactory $childThemeFactory;
+
     protected array $results = [];
 
-    public function __construct(TemplateBundleManager $manager)
+    public function __construct(TemplateBundleManager $manager, ChildThemeFactory $childThemeFactory)
     {
         $this->manager = $manager;
+        $this->childThemeFactory = $childThemeFactory;
     }
 
     public function apply(string $bundleId): array
@@ -55,7 +60,15 @@ class TemplateBundleApplier
         }
 
         $sourceBase = $this->getBundleSourcePath($bundle->getId());
-        $targetDir = get_stylesheet_directory() . '/templates';
+
+        $childResult = $this->childThemeFactory->getOrCreateChildTheme();
+        if (!$childResult['success']) {
+            $this->addStepResult('templates', 'error', $childResult['message']);
+            return;
+        }
+
+        $childDir = $childResult['directory'];
+        $targetDir = $childDir . '/templates';
 
         if (!is_dir($targetDir)) {
             wp_mkdir_p($targetDir);
@@ -77,7 +90,7 @@ class TemplateBundleApplier
         }
 
         $this->addStepResult('templates', 'success', sprintf(
-            __('Copied %d template file(s).', 'jankx'),
+            __('Copied %d template file(s) to child theme.', 'jankx'),
             $copied
         ));
     }
@@ -92,7 +105,15 @@ class TemplateBundleApplier
         }
 
         $sourceBase = $this->getBundleSourcePath($bundle->getId());
-        $targetDir = get_stylesheet_directory() . '/parts';
+
+        $childResult = $this->childThemeFactory->getOrCreateChildTheme();
+        if (!$childResult['success']) {
+            $this->addStepResult('template_parts', 'error', $childResult['message']);
+            return;
+        }
+
+        $childDir = $childResult['directory'];
+        $targetDir = $childDir . '/parts';
 
         if (!is_dir($targetDir)) {
             wp_mkdir_p($targetDir);
@@ -114,7 +135,7 @@ class TemplateBundleApplier
         }
 
         $this->addStepResult('template_parts', 'success', sprintf(
-            __('Copied %d template part file(s).', 'jankx'),
+            __('Copied %d template part file(s) to child theme.', 'jankx'),
             $copied
         ));
     }
@@ -162,7 +183,13 @@ class TemplateBundleApplier
             return;
         }
 
-        $childThemeJson = get_stylesheet_directory() . '/theme.json';
+        $childResult = $this->childThemeFactory->getOrCreateChildTheme();
+        if (!$childResult['success']) {
+            return;
+        }
+
+        $childDir = $childResult['directory'];
+        $childThemeJson = $childDir . '/theme.json';
         $bundleJson = json_decode(file_get_contents($themeJsonPath), true);
 
         if (!is_array($bundleJson)) {
@@ -181,7 +208,7 @@ class TemplateBundleApplier
             json_encode($bundleJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
         );
 
-        $this->addStepResult('theme_json', 'success', __('theme.json settings applied.', 'jankx'));
+        $this->addStepResult('theme_json', 'success', __('theme.json settings applied to child theme.', 'jankx'));
     }
 
     protected function applyPageSetup(TemplateBundle $bundle): void
@@ -236,7 +263,14 @@ class TemplateBundleApplier
             return;
         }
 
-        $targetDir = get_stylesheet_directory() . '/resources/template-bundle-assets';
+        $childResult = $this->childThemeFactory->getOrCreateChildTheme();
+        if (!$childResult['success']) {
+            return;
+        }
+
+        $childDir = $childResult['directory'];
+        $targetDir = $childDir . '/resources/template-bundle-assets';
+
         if (!is_dir($targetDir)) {
             wp_mkdir_p($targetDir);
         }
@@ -261,7 +295,7 @@ class TemplateBundleApplier
 
         if ($copied > 0) {
             $this->addStepResult('preset_assets', 'success', sprintf(
-                __('Extracted %d preset asset(s).', 'jankx'),
+                __('Extracted %d preset asset(s) to child theme.', 'jankx'),
                 $copied
             ));
         }
