@@ -85,6 +85,13 @@ class DemoDataServiceProvider extends ServiceProvider
 
         $version = $this->app->make('jankx.version') ?? '2.0.0';
 
+        wp_enqueue_style(
+            'jankx-demo-data',
+            get_template_directory_uri() . '/resources/assets/css/demo-data.css',
+            [],
+            $version
+        );
+
         wp_enqueue_script(
             'jankx-demo-data',
             get_template_directory_uri() . '/resources/assets/js/demo-data.js',

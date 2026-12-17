@@ -1,0 +1,229 @@
+.jankx-template-library-wrap {
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+.jankx-template-library-wrap h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.jankx-template-library-wrap .description {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 24px;
+}
+
+.jankx-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    font-weight: 500;
+}
+
+.jankx-notice.jankx-notice-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.jankx-notice .dashicons-yes-alt {
+    color: #16a34a;
+}
+
+.jankx-template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-template-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.jankx-template-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.jankx-template-card.active {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 1px #16a34a;
+}
+
+.jankx-template-thumb {
+    position: relative;
+    aspect-ratio: 16/10;
+    background: #f1f5f9;
+    overflow: hidden;
+}
+
+.jankx-template-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.jankx-template-thumb-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #94a3b8;
+}
+
+.jankx-template-thumb-placeholder .dashicons {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+}
+
+.jankx-template-source-badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.jankx-template-source-badge.local {
+    background: rgba(16, 185, 129, 0.9);
+}
+
+.jankx-template-source-badge.online {
+    background: rgba(59, 130, 246, 0.9);
+}
+
+.jankx-template-source-badge.contributed {
+    background: rgba(168, 85, 247, 0.9);
+}
+
+.jankx-template-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #16a34a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.jankx-template-info {
+    padding: 16px;
+}
+
+.jankx-template-info h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.jankx-template-info p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.jankx-template-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.jankx-template-tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 10px;
+}
+
+.jankx-template-actions {
+    padding: 12px 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    gap: 8px;
+}
+
+.jankx-template-actions .button-primary {
+    background: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 4px 16px;
+}
+
+.jankx-template-actions .button-primary:hover {
+    background: #2563eb;
+}
+
+.jankx-template-progress {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-template-progress-bar {
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.jankx-template-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.jankx-template-progress-text {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+}
+
+.jankx-template-result {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.jankx-template-result.success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.jankx-template-result.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
